@@ -1,0 +1,136 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ project.name }} - Details{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'project_list' %}">Projects</a></li>
+        <li class="breadcrumb-item active" aria-current="page">{{ project.name }}</li>
+    </ol>
+</nav>
+
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">{{ project.name }}</h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <button type="button" class="btn btn-outline-secondary me-2">Edit</button>
+        <button type="button" class="btn btn-primary">Add Expense</button>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <!-- Project Info -->
+    <div class="col-12 col-md-6 col-xl-4">
+        <div class="card h-100">
+            <div class="card-header bg-white">
+                <h5 class="card-title mb-0">Project Info</h5>
+            </div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-4 text-muted">Client</dt>
+                    <dd class="col-sm-8">{{ project.client_name }}</dd>
+
+                    <dt class="col-sm-4 text-muted">Status</dt>
+                    <dd class="col-sm-8"><span class="badge bg-primary">{{ project.get_status_display }}</span></dd>
+
+                    <dt class="col-sm-4 text-muted">Timeline</dt>
+                    <dd class="col-sm-8">{{ project.start_date }} - {{ project.end_date }}</dd>
+
+                    <dt class="col-sm-4 text-muted">Duration</dt>
+                    <dd class="col-sm-8">{{ project.duration_months }} months</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+
+    <!-- Financial Summary -->
+    <div class="col-12 col-md-6 col-xl-4">
+        <div class="card h-100">
+            <div class="card-header bg-white">
+                <h5 class="card-title mb-0">Financials</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-flex justify-content-between mb-2">
+                    <span>Total Budget</span>
+                    <span class="fw-bold">₹{{ project.total_budget|floatformat:2 }}</span>
+                </div>
+                <div class="d-flex justify-content-between mb-2">
+                    <span>Total Spent</span>
+                    <span class="fw-bold text-danger">₹{{ project.spent|floatformat:2 }}</span>
+                </div>
+                <hr>
+                <div class="d-flex justify-content-between">
+                    <span>Remaining</span>
+                    <span class="fw-bold text-success">₹{{ project.remaining|floatformat:2 }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Budget Breakdown -->
+    <div class="col-12 col-xl-4">
+        <div class="card h-100">
+            <div class="card-header bg-white">
+                <h5 class="card-title mb-0">Budget Breakdown</h5>
+            </div>
+            <div class="card-body">
+                {% if project.budget %}
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                        Material
+                        <span>₹{{ project.budget.material_cost|floatformat:0 }}</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                        Labour
+                        <span>₹{{ project.budget.labour_cost|floatformat:0 }}</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                        Equipment
+                        <span>₹{{ project.budget.equipment_cost|floatformat:0 }}</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                        Misc
+                        <span>₹{{ project.budget.miscellaneous_cost|floatformat:0 }}</span>
+                    </li>
+                </ul>
+                {% else %}
+                <p class="text-muted">No budget allocated.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Expenses -->
+<div class="card">
+    <div class="card-header bg-white">
+        <h5 class="card-title mb-0">Recent Expenses</h5>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Date</th>
+                    <th>Category</th>
+                    <th>Description</th>
+                    <th class="text-end">Amount</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for expense in expenses %}
+                <tr>
+                    <td>{{ expense.date }}</td>
+                    <td><span class="badge bg-secondary">{{ expense.category }}</span></td>
+                    <td>{{ expense.description }}</td>
+                    <td class="text-end">₹{{ expense.amount|floatformat:2 }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4" class="text-center py-4 text-muted">No expenses recorded yet.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

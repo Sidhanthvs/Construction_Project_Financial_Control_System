@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+
+{% block title %}Projects - Construction Finance{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">Projects</h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <a href="{% url 'project_create' %}" class="btn btn-primary">
+            <i class="bi bi-plus-lg me-1"></i> New Project
+        </a>
+    </div>
+</div>
+
+<div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4">
+    {% for project in projects %}
+    <div class="col">
+        <div class="card h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <h5 class="card-title mb-0">{{ project.name }}</h5>
+                    <span
+                        class="badge bg-{% if project.status == 'in_progress' %}primary{% elif project.status == 'completed' %}success{% else %}secondary{% endif %} rounded-pill">
+                        {{ project.get_status_display }}
+                    </span>
+                </div>
+                <h6 class="card-subtitle mb-3 text-muted">{{ project.client_name }}</h6>
+
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between text-sm mb-1">
+                        <span>Progress</span>
+                        <span>{{ project.progress }}%</span>
+                    </div>
+                    <div class="progress" style="height: 6px;">
+                        <div class="progress-bar" role="progressbar" style="width: {{ project.progress }}%"
+                            aria-valuenow="{{ project.progress }}" aria-valuemin="0" aria-valuemax="100"></div>
+                    </div>
+                </div>
+
+                <div class="row text-center border-top pt-3 g-2">
+                    <div class="col-6 border-end">
+                        <small class="text-muted d-block uppercase" style="font-size: 0.75rem;">BUDGET</small>
+                        <span class="fw-bold">₹{{ project.total_budget|floatformat:0 }}</span>
+                    </div>
+                    <div class="col-6">
+                        <small class="text-muted d-block uppercase" style="font-size: 0.75rem;">SPENT</small>
+                        <span
+                            class="fw-bold text-{% if project.spent > project.total_budget %}danger{% else %}success{% endif %}">
+                            ₹{{ project.spent|floatformat:0 }}
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer bg-white d-flex justify-content-between border-top-0">
+                <a href="{% url 'project_detail' project.pk %}" class="btn btn-sm btn-outline-primary">View</a>
+                <div>
+                    <a href="{% url 'project_update' project.pk %}" class="btn btn-sm btn-link text-secondary"><i
+                            class="bi bi-pencil"></i></a>
+                    <a href="{% url 'project_delete' project.pk %}" class="btn btn-sm btn-link text-danger"><i
+                            class="bi bi-trash"></i></a>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12">
+        <div class="alert alert-info">No projects found.</div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}
