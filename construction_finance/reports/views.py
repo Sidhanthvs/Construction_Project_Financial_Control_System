@@ -3,7 +3,9 @@ from django.db.models import Sum
 from projects.models import Project, Budget
 from finance.models import Expense, Payment
 from django.db.models.functions import TruncMonth
+from django.contrib.auth.decorators import login_required
 
+@login_required
 def dashboard(request):
     # Summary Cards Data
     total_budget = Budget.objects.aggregate(total=Sum('material_cost') + Sum('labour_cost') + Sum('equipment_cost') + Sum('miscellaneous_cost'))['total'] or 0
@@ -77,6 +79,7 @@ def dashboard(request):
     }
     return render(request, 'dashboard.html', context)
 
+@login_required
 def reports_page(request):
     return render(request, 'reports/reports.html')
 
@@ -86,6 +89,7 @@ from reportlab.lib.pagesizes import letter
 import io
 import pandas as pd
 
+@login_required
 def export_projects_pdf(request):
     buffer = io.BytesIO()
     p = canvas.Canvas(buffer, pagesize=letter)
@@ -98,7 +102,7 @@ def export_projects_pdf(request):
         budget = proj.total_budget
         spent = proj.expenses.aggregate(total=Sum('amount'))['total'] or 0
         p.drawString(100, y, f"Project: {proj.name}")
-        p.drawString(100, y-15, f"Budget: ${budget:,.2f} | Spent: ${spent:,.2f}")
+        p.drawString(100, y-15, f"Budget: ₹{budget:,.2f} | Spent: ₹{spent:,.2f}")
         y -= 40
         if y < 100:
             p.showPage()
@@ -110,6 +114,7 @@ def export_projects_pdf(request):
     buffer.seek(0)
     return HttpResponse(buffer, content_type='application/pdf')
 
+@login_required
 def export_expenses_excel(request):
     expenses = Expense.objects.all().values('date', 'project__name', 'category', 'amount', 'description')
     df = pd.DataFrame(list(expenses))

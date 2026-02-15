@@ -11,47 +11,79 @@
     <div class="col-md-8">
         <div class="card">
             <div class="card-body">
+                {% if form.errors %}
+                <div class="alert alert-danger">
+                    <h5>Please correct the following errors:</h5>
+                    {{ form.errors }}
+                </div>
+                {% endif %}
+                {% if budget_form.errors %}
+                <div class="alert alert-danger">
+                    <h5>Budget errors:</h5>
+                    {{ budget_form.errors }}
+                </div>
+                {% endif %}
+
                 <form method="post">
                     {% csrf_token %}
 
+                    <h5 class="mb-3 text-primary"><i class="bi bi-briefcase me-2"></i>Project Details</h5>
+
                     <div class="mb-3">
                         <label for="id_name" class="form-label">Project Name</label>
-                        <input type="text" name="name" class="form-control" id="id_name"
-                            value="{{ form.name.value|default:'' }}" required>
+                        {{ form.name }}
                     </div>
 
                     <div class="mb-3">
                         <label for="id_client_name" class="form-label">Client Name</label>
-                        <input type="text" name="client_name" class="form-control" id="id_client_name"
-                            value="{{ form.client_name.value|default:'' }}" required>
+                        {{ form.client_name }}
                     </div>
 
                     <div class="row">
                         <div class="col-md-6 mb-3">
                             <label for="id_start_date" class="form-label">Start Date</label>
-                            <input type="date" name="start_date" class="form-control" id="id_start_date"
-                                value="{{ form.start_date.value|date:'Y-m-d' }}" required>
+                            {{ form.start_date }}
                         </div>
                         <div class="col-md-6 mb-3">
                             <label for="id_end_date" class="form-label">End Date</label>
-                            <input type="date" name="end_date" class="form-control" id="id_end_date"
-                                value="{{ form.end_date.value|date:'Y-m-d' }}" required>
+                            {{ form.end_date }}
                         </div>
                     </div>
 
                     <div class="mb-3">
                         <label for="id_status" class="form-label">Status</label>
-                        <select name="status" class="form-select" id="id_status">
-                            {% for value, label in form.fields.status.choices %}
-                            <option value="{{ value }}" {% if form.status.value==value %}selected{% endif %}>{{ label }}
-                            </option>
-                            {% endfor %}
-                        </select>
+                        {{ form.status }}
+                    </div>
+
+                    <hr class="my-4">
+                    <h5 class="mb-3 text-success"><i class="bi bi-currency-rupee me-2"></i>Budget Allocation</h5>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Material Cost</label>
+                            {{ budget_form.material_cost }}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Labour Cost</label>
+                            {{ budget_form.labour_cost }}
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Equipment Cost</label>
+                            {{ budget_form.equipment_cost }}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Miscellaneous Cost</label>
+                            {{ budget_form.miscellaneous_cost }}
+                        </div>
                     </div>
 
                     <div class="d-grid gap-2">
-                        <button type="submit" class="btn btn-primary">{% if object %}Update{% else %}Create{% endif %}
-                            Project</button>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-lg me-1"></i>
+                            {% if object %}Update{% else %}Create{% endif %} Project
+                        </button>
                         <a href="{% url 'project_list' %}" class="btn btn-secondary">Cancel</a>
                     </div>
                 </form>
