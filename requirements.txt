@@ -1,0 +1,10 @@
+django>=5.0
+psycopg2-binary
+pandas
+xlsxwriter
+reportlab
+pillow
+
+numpy
+joblib
+scikit-learn

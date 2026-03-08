@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+
+{% block title %}Users & Projects - Construction Finance{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">Users & Projects</h1>
+    <span class="badge bg-primary fs-6">Total Users: {{ total_users }}</span>
+</div>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Name</th>
+                    <th>Username</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th class="text-center">Projects</th>
+                    <th>Assigned Project Names</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in rows %}
+                <tr>
+                    <td>{{ row.user.get_full_name|default:row.user.username }}</td>
+                    <td>{{ row.user.username }}</td>
+                    <td>{{ row.user.email|default:"-" }}</td>
+                    <td>{{ row.user.get_role_display }}</td>
+                    <td class="text-center">{{ row.project_count }}</td>
+                    <td>
+                        {% if row.projects %}
+                            {% for project in row.projects %}
+                                <span class="badge bg-secondary me-1 mb-1">{{ project.name }}</span>
+                            {% endfor %}
+                        {% else %}
+                            <span class="text-muted">No projects assigned</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="text-center py-4 text-muted">No users found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

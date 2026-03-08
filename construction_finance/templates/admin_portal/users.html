@@ -1,0 +1,89 @@
+{% extends 'admin_portal/base.html' %}
+
+{% block title %}Frontend Users - Admin Login{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h3 class="mb-1">Frontend Users</h3>
+        <p class="text-muted mb-0">Select a user to view assigned frontend projects.</p>
+    </div>
+    <span class="badge bg-primary fs-6">Total Users: {{ total_users }}</span>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card">
+            <div class="card-header bg-white">
+                <h5 class="mb-0">Users</h5>
+            </div>
+            <div class="list-group list-group-flush">
+                {% for user in users %}
+                    <a href="{% url 'admin_portal_users' %}?user_id={{ user.id }}"
+                        class="list-group-item list-group-item-action {% if selected_user and selected_user.id == user.id %}active{% endif %}">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="fw-semibold">{{ user.get_full_name|default:user.username }}</div>
+                                <small class="{% if selected_user and selected_user.id == user.id %}text-white-50{% else %}text-muted{% endif %}">
+                                    @{{ user.username }} | {{ user.get_role_display }}
+                                </small>
+                            </div>
+                            <span class="badge {% if selected_user and selected_user.id == user.id %}bg-light text-dark{% else %}bg-secondary{% endif %}">
+                                {{ user.managed_projects.count }}
+                            </span>
+                        </div>
+                    </a>
+                {% empty %}
+                    <div class="list-group-item text-muted">No users available.</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="card h-100">
+            <div class="card-header bg-white">
+                <h5 class="mb-0">
+                    {% if selected_user %}
+                        Projects for {{ selected_user.get_full_name|default:selected_user.username }}
+                    {% else %}
+                        Select a user
+                    {% endif %}
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if selected_user %}
+                    {% if selected_user_projects %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Project</th>
+                                        <th>Client</th>
+                                        <th>Status</th>
+                                        <th>End Date</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for project in selected_user_projects %}
+                                        <tr>
+                                            <td>{{ project.name }}</td>
+                                            <td>{{ project.client_name }}</td>
+                                            <td>{{ project.get_status_display }}</td>
+                                            <td>{{ project.end_date }}</td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <p class="text-muted mb-0">This user has no assigned projects.</p>
+                    {% endif %}
+                {% else %}
+                    <p class="text-muted mb-0">Choose a user from the left panel.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
