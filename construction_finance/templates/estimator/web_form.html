@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Construction Cost Estimator</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 920px;
+            margin: 20px auto;
+            padding: 10px;
+            line-height: 1.5;
+        }
+        h1, h2 {
+            margin-bottom: 10px;
+        }
+        .section {
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 14px;
+            margin-bottom: 16px;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 10px 16px;
+        }
+        label {
+            font-weight: 600;
+            display: block;
+            margin-bottom: 4px;
+        }
+        input, select, button {
+            width: 100%;
+            padding: 8px;
+            box-sizing: border-box;
+        }
+        button {
+            cursor: pointer;
+            font-size: 16px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Construction Cost Estimator</h1>
+
+    <form method="post" action="{% url 'estimator_web_predict' %}">
+        {% csrf_token %}
+
+        <div class="section">
+            <h2>Basic Building Inputs</h2>
+            <p>Enter the total built-up area of the whole house. Example: if the house is 2000 sq ft across 2 floors, enter 2000 area and 2 floors.</p>
+            <div class="grid">
+                <div>
+                    <label for="area">Total Built-up Area (sq ft)</label>
+                    <input type="number" step="0.01" min="600" max="10000" id="area" name="area" value="2000" required>
+                </div>
+                <div>
+                    <label for="floors">Floors</label>
+                    <input type="number" id="floors" name="floors" min="1" max="4" value="1" required>
+                </div>
+                <div>
+                    <label for="foundation">Foundation Type</label>
+                    <select id="foundation" name="foundation" required>
+                        <option value="0">Shallow</option>
+                        <option value="1" selected>Footing</option>
+                        <option value="2">Pile / Blackstone Type</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="quality">Overall Quality</label>
+                    <select id="quality" name="quality" required>
+                        <option value="0">Standard</option>
+                        <option value="1" selected>Medium</option>
+                        <option value="2">Premium</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="land_condition">Land Stability / Leveling</label>
+                    <select id="land_condition" name="land_condition" required>
+                        <option value="stable" selected>Land is Stable (No Leveling)</option>
+                        <option value="needs_leveling">Land Needs Leveling</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="site_access">Site Reachability</label>
+                    <select id="site_access" name="site_access" required>
+                        <option value="easy_vehicle" selected>Easy Vehicle Access</option>
+                        <option value="limited_vehicle">Limited Vehicle Access</option>
+                        <option value="hard_access">Hard Access</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>Walls, Roof, and Rooms</h2>
+            <div class="grid">
+                <div>
+                    <label for="wall_type">Wall Material</label>
+                    <select id="wall_type" name="wall_type" required>
+                        <option value="cement_blocks" selected>Blocks (Cement)</option>
+                        <option value="mud_bricks">Bricks (Mud)</option>
+                        <option value="laterite_stone">Laterite Stone</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="roofing_type">Roofing Type</label>
+                    <select id="roofing_type" name="roofing_type" required>
+                        <option value="rcc_slab" selected>RCC Slab</option>
+                        <option value="gi_sheet">GI Sheet Structure</option>
+                        <option value="wood_tiles">Wood + Tile Structure</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="flooring_type">Flooring Type</label>
+                    <select id="flooring_type" name="flooring_type" required>
+                        <option value="cement_finish">Cement Finish</option>
+                        <option value="tiles" selected>Tiles</option>
+                        <option value="marble">Marble</option>
+                        <option value="granite">Granite</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="water_tank_size">Water Tank Size</label>
+                    <select id="water_tank_size" name="water_tank_size" required>
+                        <option value="1000">1000 Litres</option>
+                        <option value="2000" selected>2000 Litres</option>
+                        <option value="5000">5000 Litres</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="bedroom_count">Bedrooms</label>
+                    <input type="number" id="bedroom_count" name="bedroom_count" min="0" value="2" required>
+                </div>
+                <div>
+                    <label for="living_room_count">Living Rooms</label>
+                    <input type="number" id="living_room_count" name="living_room_count" min="0" value="1" required>
+                </div>
+                <div>
+                    <label for="guest_room_count">Guest Rooms</label>
+                    <input type="number" id="guest_room_count" name="guest_room_count" min="0" value="1" required>
+                </div>
+                <div>
+                    <label for="other_room_count">Other Rooms</label>
+                    <input type="number" id="other_room_count" name="other_room_count" min="0" value="0" required>
+                </div>
+                <div>
+                    <label for="windows_per_room">Windows Per Room</label>
+                    <select id="windows_per_room" name="windows_per_room" required>
+                        <option value="1">1 Window / Room</option>
+                        <option value="2" selected>2 Windows / Room</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="woodwork_tier">Wood Works Quality</label>
+                    <select id="woodwork_tier" name="woodwork_tier" required>
+                        <option value="economy">Economy</option>
+                        <option value="standard" selected>Standard</option>
+                        <option value="premium">Premium</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>Electrical and Plumbing</h2>
+            <div class="grid">
+                <div>
+                    <label for="electrical_level">Electrical Scope</label>
+                    <select id="electrical_level" name="electrical_level" required>
+                        <option value="basic">Basic</option>
+                        <option value="standard" selected>Standard</option>
+                        <option value="premium">Premium</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="plumbing_level">Plumbing Scope</label>
+                    <select id="plumbing_level" name="plumbing_level" required>
+                        <option value="basic">Basic</option>
+                        <option value="standard" selected>Standard</option>
+                        <option value="premium">Premium</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>Brand Selection (Current Common Options)</h2>
+            <div class="grid">
+                <div>
+                    <label for="cement_brand_tier">Cement Brand Tier</label>
+                    <select id="cement_brand_tier" name="cement_brand_tier" required>
+                        <option value="budget">Budget (e.g., regional OPC/PPC)</option>
+                        <option value="midrange" selected>Midrange (UltraTech, ACC, Ambuja)</option>
+                        <option value="premium">Premium (Dalmia, Shree, premium grades)</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="steel_brand_tier">Steel / TMT Brand Tier</label>
+                    <select id="steel_brand_tier" name="steel_brand_tier" required>
+                        <option value="budget">Budget (local mills)</option>
+                        <option value="midrange" selected>Midrange (Tata Tiscon, JSW, SAIL)</option>
+                        <option value="premium">Premium (Jindal Panther, top grade bars)</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="electrical_brand_tier">Electrical Brand Tier</label>
+                    <select id="electrical_brand_tier" name="electrical_brand_tier" required>
+                        <option value="budget">Budget</option>
+                        <option value="midrange" selected>Midrange (Havells, Anchor, Polycab)</option>
+                        <option value="premium">Premium (top series + automation)</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="plumbing_brand_tier">Plumbing Brand Tier</label>
+                    <select id="plumbing_brand_tier" name="plumbing_brand_tier" required>
+                        <option value="budget">Budget</option>
+                        <option value="midrange" selected>Midrange (Astral, Supreme, Ashirvad)</option>
+                        <option value="premium">Premium (high-end CP fittings and fixtures)</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <button type="submit">Estimate Total Construction Cost</button>
+    </form>
+</body>
+</html>

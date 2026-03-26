@@ -61,6 +61,7 @@
             {% endif %}
             <form method="post" novalidate>
                 {% csrf_token %}
+                <input type="hidden" name="role" value="project_manager">
                 <div class="row">
                     <div class="col-6 mb-3">
                         <label for="id_first_name" class="form-label">First Name</label>
@@ -89,13 +90,6 @@
                     <div class="input-wrapper">
                         <input type="email" name="email" id="id_email" class="form-control" placeholder="you@company.com" value="{{ form.email.value|default:'' }}" required>
                         <i class="bi bi-envelope input-icon"></i>
-                    </div>
-                </div>
-                <div class="mb-3">
-                    <label for="id_role" class="form-label">Role</label>
-                    <div class="input-wrapper">
-                        {{ form.role }}
-                        <i class="bi bi-shield-check input-icon"></i>
                     </div>
                 </div>
                 <div class="mb-3">

@@ -224,7 +224,7 @@ export default function ProjectDetail() {
 
             <div>
               <p className="text-sm text-gray-600">Total Budget</p>
-              <p className="text-2xl font-bold text-gray-900">${(project.totalBudget / 1000000).toFixed(2)}M</p>
+              <p className="text-2xl font-bold text-gray-900">₹{(project.totalBudget / 1000000).toFixed(2)}M</p>
             </div>
           </div>
         </div>
@@ -234,7 +234,7 @@ export default function ProjectDetail() {
 
           <div className="space-y-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Material Cost ($)</label>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Material Cost (₹)</label>
               <input
                 type="number"
                 min={0}
@@ -250,7 +250,7 @@ export default function ProjectDetail() {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Labour Cost ($)</label>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Labour Cost (₹)</label>
               <input
                 type="number"
                 min={0}
@@ -266,7 +266,7 @@ export default function ProjectDetail() {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Equipment Cost ($)</label>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Equipment Cost (₹)</label>
               <input
                 type="number"
                 min={0}
@@ -282,7 +282,7 @@ export default function ProjectDetail() {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Miscellaneous Cost ($)</label>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Miscellaneous Cost (₹)</label>
               <input
                 type="number"
                 min={0}
@@ -309,8 +309,8 @@ export default function ProjectDetail() {
 
         <div className="space-y-2">
           <div className="flex justify-between text-sm">
-            <span className="text-gray-600">Allocated: ${(totalAllocated / 1000000).toFixed(2)}M</span>
-            <span className="text-gray-600">Total: ${(project.totalBudget / 1000000).toFixed(2)}M</span>
+            <span className="text-gray-600">Allocated: ₹{(totalAllocated / 1000000).toFixed(2)}M</span>
+            <span className="text-gray-600">Total: ₹{(project.totalBudget / 1000000).toFixed(2)}M</span>
           </div>
 
           <div className="w-full bg-gray-200 rounded-full h-4 overflow-hidden">
@@ -340,7 +340,7 @@ export default function ProjectDetail() {
             </span>
             {allocationPercentage > 100 && (
               <span className="text-red-600 font-medium">
-                Over budget by ${((totalAllocated - project.totalBudget) / 1000000).toFixed(2)}M
+                Over budget by ₹{((totalAllocated - project.totalBudget) / 1000000).toFixed(2)}M
               </span>
             )}
           </div>

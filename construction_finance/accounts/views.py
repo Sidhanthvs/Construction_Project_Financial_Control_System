@@ -15,10 +15,14 @@ from projects.models import Project
 
 from .forms import RegistrationForm
 
+PUBLIC_AUTH_ROLES = {'project_manager', 'accountant'}
+
 
 def register(request):
     if request.method == 'POST':
-        form = RegistrationForm(request.POST)
+        post_data = request.POST.copy()
+        post_data.setdefault('role', 'project_manager')
+        form = RegistrationForm(post_data)
         if form.is_valid():
             form.save()
             messages.success(request, 'Account created successfully! You can now sign in.')
@@ -57,8 +61,29 @@ def _is_admin_user(user):
     return user.is_superuser or user.is_staff or getattr(user, 'role', '') == 'admin'
 
 
+def _role_label(role_value):
+    role_map = {
+        'admin': 'Admin',
+        'project_manager': 'Project Manager',
+        'accountant': 'Accountant',
+    }
+    return role_map.get(role_value, role_value.replace('_', ' ').title())
+
+
+def _selected_role_matches_user(user, selected_role):
+    if not selected_role:
+        return True
+    if selected_role not in PUBLIC_AUTH_ROLES:
+        return False
+    return getattr(user, 'role', '') == selected_role
+
+
 @login_required
 def user_list(request):
+    if not _is_admin_user(request.user):
+        messages.error(request, 'Only admin users can access the user overview.')
+        return redirect('dashboard')
+
     User = get_user_model()
     users = User.objects.prefetch_related('managed_projects').order_by('username')
     context_rows = []
@@ -86,6 +111,7 @@ def api_login(request):
 
     username = (payload.get('username') or '').strip()
     password = payload.get('password') or ''
+    selected_role = (payload.get('role') or '').strip()
 
     if not username or not password:
         return JsonResponse({'error': 'Username and password are required.'}, status=400)
@@ -95,6 +121,18 @@ def api_login(request):
         return JsonResponse({'error': 'Invalid username or password.'}, status=401)
     if not user.is_active:
         return JsonResponse({'error': 'This account is inactive.'}, status=403)
+    if _is_admin_user(user):
+        return JsonResponse(
+            {'error': 'Admin accounts must sign in from the backend admin page.'},
+            status=403,
+        )
+    if not _selected_role_matches_user(user, selected_role):
+        return JsonResponse(
+            {
+                'error': f'This account does not match the selected role: {_role_label(selected_role)}.'
+            },
+            status=403,
+        )
 
     login(request, user)
     return JsonResponse({'message': 'Login successful.', 'user': _user_payload(user)})

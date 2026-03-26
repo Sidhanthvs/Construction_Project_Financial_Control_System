@@ -258,7 +258,7 @@ export default function Payments() {
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
                       <div className="text-sm font-medium text-gray-900">
-                        ${payment.amount.toLocaleString()}
+                        ₹{payment.amount.toLocaleString('en-IN')}
                       </div>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
@@ -337,7 +337,7 @@ export default function Payments() {
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">
-              Amount ($)
+              Amount (₹)
             </label>
             <input
               type="number"

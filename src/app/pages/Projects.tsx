@@ -202,7 +202,7 @@ export default function Projects() {
                       <div className="text-sm text-gray-700">{project.endDate}</div>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
-                      <div className="text-sm font-medium text-gray-900">${(project.totalBudget / 1000000).toFixed(1)}M</div>
+                      <div className="text-sm font-medium text-gray-900">₹{(project.totalBudget / 1000000).toFixed(1)}M</div>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
                       <Badge variant={project.status === 'Active' ? 'success' : 'default'}>{project.status}</Badge>
@@ -276,7 +276,7 @@ export default function Projects() {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Total Budget ($)</label>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Total Budget (₹)</label>
             <input
               type="number"
               required

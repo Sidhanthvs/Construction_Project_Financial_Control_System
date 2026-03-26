@@ -3,7 +3,6 @@ from django.urls import path, include
 from django.conf import settings
 from django.conf.urls.static import static
 from reports.views import dashboard
-from estimator.views import estimator_page
 from accounts import views as account_api_views
 from projects import views as project_api_views
 from admin_portal import views as admin_portal_views
@@ -15,7 +14,6 @@ urlpatterns = [
     path('backend-admin-register/', admin_portal_views.register_view, name='backend_admin_register_alias'),
     path('backend-admin-users/', account_api_views.user_list, name='backend_admin_users_alias'),
     path('', dashboard, name='home'), # Home redirect to dashboard
-    path('estimator/', estimator_page, name='estimator_page'),
     path('reports/', include('reports.urls')),
     path('projects/', include('projects.urls')),
     path('finance/', include('finance.urls')),

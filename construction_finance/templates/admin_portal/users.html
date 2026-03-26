@@ -1,61 +1,191 @@
 {% extends 'admin_portal/base.html' %}
 
-{% block title %}Frontend Users - Admin Login{% endblock %}
+{% block title %}Frontend Users - Backend Admin{% endblock %}
+
+{% block extra_css %}
+<style>
+    .stat-tile {
+        border-radius: 22px;
+        border: 1px solid rgba(148, 163, 184, 0.2);
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(248, 250, 252, 0.94));
+        padding: 1.15rem 1.2rem;
+        box-shadow: 0 16px 30px rgba(15, 23, 42, 0.05);
+        height: 100%;
+    }
+
+    .panel-card {
+        border-radius: 24px;
+        border: 1px solid rgba(148, 163, 184, 0.2);
+        background: rgba(255, 255, 255, 0.94);
+        box-shadow: 0 16px 30px rgba(15, 23, 42, 0.05);
+        overflow: hidden;
+        height: 100%;
+    }
+
+    .panel-card .card-header {
+        background: transparent;
+        border-bottom: 1px solid rgba(226, 232, 240, 0.86);
+        padding: 1.1rem 1.25rem;
+    }
+
+    .user-entry {
+        display: block;
+        padding: 1rem 1.15rem;
+        text-decoration: none;
+        color: inherit;
+        border-bottom: 1px solid rgba(226, 232, 240, 0.8);
+        transition: background-color 0.18s ease, transform 0.18s ease;
+    }
+
+    .user-entry:hover {
+        background: #f8fbff;
+        transform: translateX(2px);
+    }
+
+    .user-entry.active {
+        background: linear-gradient(135deg, #eff6ff, #f8fbff);
+    }
+
+    .status-badge {
+        display: inline-flex;
+        align-items: center;
+        border-radius: 999px;
+        padding: 0.3rem 0.65rem;
+        font-size: 0.78rem;
+        font-weight: 600;
+    }
+
+    .status-planning { background: #eff6ff; color: #1d4ed8; }
+    .status-in_progress { background: #ecfeff; color: #0f766e; }
+    .status-completed { background: #ecfdf5; color: #15803d; }
+    .status-on_hold { background: #fff7ed; color: #c2410c; }
+</style>
+{% endblock %}
 
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-4">
+<div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-4">
     <div>
-        <h3 class="mb-1">Frontend Users</h3>
-        <p class="text-muted mb-0">Select a user to view assigned frontend projects.</p>
+        <p class="text-primary fw-semibold text-uppercase small mb-1">Frontend Oversight</p>
+        <h2 class="mb-2">Users & Project Ownership</h2>
+        <p class="text-muted mb-0">Search users, inspect project assignments, and review role distribution from one backend workspace.</p>
     </div>
-    <span class="badge bg-primary fs-6">Total Users: {{ total_users }}</span>
+
+    <form method="get" class="d-flex gap-2 flex-wrap">
+        <input
+            type="search"
+            name="q"
+            value="{{ query }}"
+            class="form-control"
+            placeholder="Search by name, username, or email"
+            style="min-width: 280px;"
+        >
+        {% if selected_user %}
+            <input type="hidden" name="user_id" value="{{ selected_user.id }}">
+        {% endif %}
+        <button type="submit" class="btn btn-primary px-4">
+            <i class="bi bi-search me-2"></i>Search
+        </button>
+        {% if query %}
+            <a href="{% url 'admin_portal_users' %}" class="btn btn-outline-secondary px-4">Clear</a>
+        {% endif %}
+    </form>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-6 col-xl-3">
+        <div class="stat-tile">
+            <div class="text-muted small text-uppercase fw-semibold mb-2">Visible Users</div>
+            <div class="display-6 fw-semibold mb-1">{{ total_users }}</div>
+            <div class="text-muted small">Filtered by the current search query.</div>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <div class="stat-tile">
+            <div class="text-muted small text-uppercase fw-semibold mb-2">Assigned Projects</div>
+            <div class="display-6 fw-semibold mb-1">{{ assigned_project_total }}</div>
+            <div class="text-muted small">Combined project assignments across the listed users.</div>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <div class="stat-tile">
+            <div class="text-muted small text-uppercase fw-semibold mb-2">Project Managers</div>
+            <div class="display-6 fw-semibold mb-1">{{ role_counts.project_manager }}</div>
+            <div class="text-muted small">Operational owners actively managing projects.</div>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <div class="stat-tile">
+            <div class="text-muted small text-uppercase fw-semibold mb-2">Accountants / Admins</div>
+            <div class="display-6 fw-semibold mb-1">{{ role_counts.accountant|add:role_counts.admin }}</div>
+            <div class="text-muted small">{{ role_counts.accountant }} accountant{{ role_counts.accountant|pluralize }}, {{ role_counts.admin }} admin{{ role_counts.admin|pluralize }}.</div>
+        </div>
+    </div>
 </div>
 
 <div class="row g-4">
     <div class="col-lg-5">
-        <div class="card">
-            <div class="card-header bg-white">
-                <h5 class="mb-0">Users</h5>
+        <div class="panel-card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <div>
+                    <h5 class="mb-1">Frontend Users</h5>
+                    <div class="text-muted small">Select a user to inspect assigned projects.</div>
+                </div>
+                <span class="badge text-bg-primary rounded-pill px-3 py-2">{{ total_users }}</span>
             </div>
-            <div class="list-group list-group-flush">
+            <div>
                 {% for user in users %}
-                    <a href="{% url 'admin_portal_users' %}?user_id={{ user.id }}"
-                        class="list-group-item list-group-item-action {% if selected_user and selected_user.id == user.id %}active{% endif %}">
-                        <div class="d-flex justify-content-between align-items-center">
+                    <a href="{% url 'admin_portal_users' %}?user_id={{ user.id }}{% if query %}&q={{ query|urlencode }}{% endif %}"
+                        class="user-entry {% if selected_user and selected_user.id == user.id %}active{% endif %}">
+                        <div class="d-flex justify-content-between align-items-start gap-3">
                             <div>
                                 <div class="fw-semibold">{{ user.get_full_name|default:user.username }}</div>
-                                <small class="{% if selected_user and selected_user.id == user.id %}text-white-50{% else %}text-muted{% endif %}">
-                                    @{{ user.username }} | {{ user.get_role_display }}
-                                </small>
+                                <div class="text-muted small mt-1">@{{ user.username }}{% if user.email %} · {{ user.email }}{% endif %}</div>
+                                <div class="small mt-2">
+                                    <span class="badge rounded-pill text-bg-light border">{{ user.get_role_display }}</span>
+                                </div>
                             </div>
-                            <span class="badge {% if selected_user and selected_user.id == user.id %}bg-light text-dark{% else %}bg-secondary{% endif %}">
-                                {{ user.managed_projects.count }}
+                            <span class="badge rounded-pill bg-secondary-subtle text-secondary-emphasis px-3 py-2">
+                                {{ user.project_count }} project{{ user.project_count|pluralize }}
                             </span>
                         </div>
                     </a>
                 {% empty %}
-                    <div class="list-group-item text-muted">No users available.</div>
+                    <div class="p-4 text-center text-muted">
+                        <i class="bi bi-search fs-2 d-block mb-2"></i>
+                        No users matched your current filter.
+                    </div>
                 {% endfor %}
             </div>
         </div>
     </div>
 
     <div class="col-lg-7">
-        <div class="card h-100">
-            <div class="card-header bg-white">
-                <h5 class="mb-0">
-                    {% if selected_user %}
-                        Projects for {{ selected_user.get_full_name|default:selected_user.username }}
-                    {% else %}
-                        Select a user
-                    {% endif %}
-                </h5>
+        <div class="panel-card">
+            <div class="card-header">
+                {% if selected_user %}
+                    <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
+                        <div>
+                            <h5 class="mb-1">{{ selected_user.get_full_name|default:selected_user.username }}</h5>
+                            <div class="text-muted small">@{{ selected_user.username }}{% if selected_user.email %} · {{ selected_user.email }}{% endif %}</div>
+                        </div>
+                        <div class="d-flex align-items-center gap-2 flex-wrap">
+                            <span class="badge rounded-pill text-bg-light border px-3 py-2">{{ selected_user.get_role_display }}</span>
+                            <span class="badge rounded-pill text-bg-primary px-3 py-2">{{ selected_user_projects|length }} project{{ selected_user_projects|length|pluralize }}</span>
+                        </div>
+                    </div>
+                {% else %}
+                    <div>
+                        <h5 class="mb-1">Select a user</h5>
+                        <div class="text-muted small">Project assignments and ownership details will appear here.</div>
+                    </div>
+                {% endif %}
             </div>
-            <div class="card-body">
+
+            <div class="p-4">
                 {% if selected_user %}
                     {% if selected_user_projects %}
                         <div class="table-responsive">
-                            <table class="table table-hover">
+                            <table class="table align-middle mb-0">
                                 <thead>
                                     <tr>
                                         <th>Project</th>
@@ -67,9 +197,13 @@
                                 <tbody>
                                     {% for project in selected_user_projects %}
                                         <tr>
-                                            <td>{{ project.name }}</td>
+                                            <td class="fw-semibold">{{ project.name }}</td>
                                             <td>{{ project.client_name }}</td>
-                                            <td>{{ project.get_status_display }}</td>
+                                            <td>
+                                                <span class="status-badge status-{{ project.status }}">
+                                                    {{ project.get_status_display }}
+                                                </span>
+                                            </td>
                                             <td>{{ project.end_date }}</td>
                                         </tr>
                                     {% endfor %}
@@ -77,10 +211,18 @@
                             </table>
                         </div>
                     {% else %}
-                        <p class="text-muted mb-0">This user has no assigned projects.</p>
+                        <div class="text-center py-5">
+                            <i class="bi bi-kanban fs-1 text-primary d-block mb-3"></i>
+                            <h6 class="mb-2">No assigned projects</h6>
+                            <p class="text-muted mb-0">This user is visible in the system but does not currently manage any projects.</p>
+                        </div>
                     {% endif %}
                 {% else %}
-                    <p class="text-muted mb-0">Choose a user from the left panel.</p>
+                    <div class="text-center py-5">
+                        <i class="bi bi-person-lines-fill fs-1 text-primary d-block mb-3"></i>
+                        <h6 class="mb-2">Pick someone from the list</h6>
+                        <p class="text-muted mb-0">Use the left panel to inspect project ownership and track who is responsible for each job.</p>
+                    </div>
                 {% endif %}
             </div>
         </div>

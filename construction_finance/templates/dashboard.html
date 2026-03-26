@@ -3,8 +3,13 @@
 {% block title %}Dashboard - Construction Finance{% endblock %}
 
 {% block content %}
-<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
-    <h1 class="h2">Dashboard</h1>
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center mb-4">
+    <div>
+        <p class="text-primary fw-semibold text-uppercase small mb-1">Financial Control Center</p>
+        <h1 class="h2 mb-1">Dashboard</h1>
+        <p class="text-muted mb-0">Monitor live budgets, expenses, and payment pressure across your construction portfolio.</p>
+    </div>
+    <span class="badge rounded-pill text-bg-light border px-3 py-2">Tracked Projects: {{ project_count }}</span>
 </div>
 
 <!-- Stat Cards -->
@@ -111,22 +116,29 @@
                         <h5 class="card-title text-dark">Alerts & Notifications</h5>
                         <div class="mt-3">
                             <ul class="list-unstyled">
+                                {% if project_count %}
                                 <li class="d-flex align-items-center gap-2 mb-2">
                                     <span class="badge bg-warning p-1 rounded-circle"><span
-                                            class="visually-hidden">New</span></span>
-                                    <span>Budget Overrun Predicted for Downtown Office Complex</span>
+                                            class="visually-hidden">Budget</span></span>
+                                    <span>Budget utilization is {{ budget_utilization_percent|floatformat:1 }}% across the visible project set.</span>
                                 </li>
                                 <li class="d-flex align-items-center gap-2 mb-2">
                                     <span class="badge bg-danger p-1 rounded-circle"><span
-                                            class="visually-hidden">Urgent</span></span>
-                                    <span>Pending Contractor Payments: {{ pending_payments_count }} payments
-                                        awaiting</span>
+                                            class="visually-hidden">Payments</span></span>
+                                    <span>Pending contractor payments: {{ pending_payments_count }} item{{ pending_payments_count|pluralize }} awaiting action.</span>
                                 </li>
                                 <li class="d-flex align-items-center gap-2">
                                     <span class="badge bg-info p-1 rounded-circle"><span
-                                            class="visually-hidden">Info</span></span>
-                                    <span>Highway Bridge Construction behind schedule</span>
+                                            class="visually-hidden">Schedule</span></span>
+                                    <span>{{ delayed_projects_count }} delayed project{{ delayed_projects_count|pluralize }} still need schedule attention.</span>
                                 </li>
+                                {% else %}
+                                <li class="d-flex align-items-center gap-2">
+                                    <span class="badge bg-info p-1 rounded-circle"><span
+                                            class="visually-hidden">Info</span></span>
+                                    <span>No projects are being tracked yet. Add a project to activate this dashboard.</span>
+                                </li>
+                                {% endif %}
                             </ul>
                         </div>
                     </div>

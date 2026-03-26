@@ -1,6 +1,7 @@
 from functools import wraps
 
 from django.contrib import messages
+from django.db.models import Count, Q
 from django.shortcuts import redirect, render
 
 from accounts.models import User
@@ -79,38 +80,8 @@ def login_view(request):
 
 
 def register_view(request):
-    if _is_backend_admin(request.user):
-        return redirect('admin_portal_users')
-
-    if _get_admin_account(request):
-        return redirect('admin_portal_users')
-
-    if request.method == 'POST':
-        username = (request.POST.get('username') or '').strip()
-        display_name = (request.POST.get('display_name') or '').strip()
-        password = request.POST.get('password') or ''
-        confirm_password = request.POST.get('confirm_password') or ''
-
-        if not username:
-            messages.error(request, 'Username is required.')
-            return render(request, 'admin_portal/register.html')
-        if not password:
-            messages.error(request, 'Password is required.')
-            return render(request, 'admin_portal/register.html')
-        if password != confirm_password:
-            messages.error(request, 'Passwords do not match.')
-            return render(request, 'admin_portal/register.html')
-        if AdminAccount.objects.filter(username=username).exists():
-            messages.error(request, 'This username already exists.')
-            return render(request, 'admin_portal/register.html')
-
-        account = AdminAccount(username=username, display_name=display_name, is_active=True)
-        account.set_password(password)
-        account.save()
-        messages.success(request, 'Admin portal account created. Please login.')
-        return redirect('admin_portal_login')
-
-    return render(request, 'admin_portal/register.html')
+    messages.info(request, 'Backend account creation is not available from this interface.')
+    return redirect('admin_portal_login')
 
 
 def logout_view(request):
@@ -121,9 +92,23 @@ def logout_view(request):
 @admin_portal_required
 def users_view(request):
     selected_user_id = request.GET.get('user_id')
+    query = (request.GET.get('q') or '').strip()
 
-    users = User.objects.order_by('username')
+    users = User.objects.annotate(project_count=Count('managed_projects', distinct=True)).order_by('username')
+    if query:
+        users = users.filter(
+            Q(username__icontains=query)
+            | Q(first_name__icontains=query)
+            | Q(last_name__icontains=query)
+            | Q(email__icontains=query)
+        )
     total_users = users.count()
+    role_counts = {
+        'admin': users.filter(role='admin').count(),
+        'project_manager': users.filter(role='project_manager').count(),
+        'accountant': users.filter(role='accountant').count(),
+    }
+    assigned_project_total = sum(user.project_count for user in users)
 
     selected_user = None
     selected_user_projects = []
@@ -141,6 +126,9 @@ def users_view(request):
         'backend_admin_user': getattr(request, 'backend_admin_user', None),
         'users': users,
         'total_users': total_users,
+        'query': query,
+        'role_counts': role_counts,
+        'assigned_project_total': assigned_project_total,
         'selected_user': selected_user,
         'selected_user_projects': selected_user_projects,
     })

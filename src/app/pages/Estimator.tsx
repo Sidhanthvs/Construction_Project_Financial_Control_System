@@ -17,6 +17,9 @@ interface PredictionResult {
   labor_rate: number;
   built_up_area: number;
   timeline: string;
+  timeline_months_min: number;
+  timeline_months_max: number;
+  timeline_string: string;
   bedroom_count: number;
   living_room_count: number;
   guest_room_count: number;
@@ -520,8 +523,11 @@ export default function Estimator() {
               </p>
             </div>
             <div className="bg-white rounded-lg shadow-sm border-l-4 border-purple-400 p-4">
-              <p className="text-sm text-gray-600">Timeline</p>
-              <p className="text-2xl font-semibold text-gray-900 mt-1">{result.timeline}</p>
+              <p className="text-sm text-gray-600">Project Timeline</p>
+              <p className="text-2xl font-semibold text-gray-900 mt-1">
+                {result.timeline_months_min} - {result.timeline_months_max} months
+              </p>
+              <p className="text-xs text-gray-500 mt-1">{result.timeline_string}</p>
             </div>
           </div>
 
@@ -542,16 +548,47 @@ export default function Estimator() {
                   </tr>
                 </thead>
                 <tbody className="bg-white divide-y divide-gray-200">
-                  {result.breakdown_items.map((item) => (
-                    <tr key={item.name} className="hover:bg-gray-50">
-                      <td className="px-6 py-3 text-sm text-gray-700">{item.name}</td>
-                      <td className="px-6 py-3 text-sm font-medium text-gray-900">
-                        {moneyFormatter.format(item.value)}
+                  {result.breakdown_items && result.breakdown_items.length > 0 ? (
+                    result.breakdown_items.map((item) => (
+                      <tr key={item.name} className="hover:bg-gray-50">
+                        <td className="px-6 py-3 text-sm text-gray-700">{item.name}</td>
+                        <td className="px-6 py-3 text-sm font-medium text-gray-900">
+                          {moneyFormatter.format(item.value)}
+                        </td>
+                      </tr>
+                    ))
+                  ) : (
+                    <tr>
+                      <td colSpan={2} className="px-6 py-4 text-center text-gray-500">
+                        No breakdown items available
                       </td>
                     </tr>
-                  ))}
+                  )}
                 </tbody>
               </table>
+            </div>
+          </div>
+
+          <div className="bg-gradient-to-br from-purple-50 to-blue-50 rounded-lg shadow-sm border border-purple-200 p-6">
+            <h2 className="text-lg font-semibold text-gray-800 mb-4">Project Timeline</h2>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="bg-white rounded-lg p-4 border border-purple-200">
+                <p className="text-sm text-gray-600 mb-1">Minimum Duration</p>
+                <p className="text-3xl font-bold text-purple-600">{result.timeline_months_min}</p>
+                <p className="text-xs text-gray-500 mt-1">months</p>
+              </div>
+              <div className="bg-white rounded-lg p-4 border border-purple-200">
+                <p className="text-sm text-gray-600 mb-1">Maximum Duration</p>
+                <p className="text-3xl font-bold text-purple-600">{result.timeline_months_max}</p>
+                <p className="text-xs text-gray-500 mt-1">months</p>
+              </div>
+              <div className="bg-white rounded-lg p-4 border border-purple-200">
+                <p className="text-sm text-gray-600 mb-1">Expected Range</p>
+                <p className="text-lg font-semibold text-purple-600">
+                  {result.timeline_months_min}-{result.timeline_months_max} months
+                </p>
+                <p className="text-xs text-gray-500 mt-1">{result.timeline_string}</p>
+              </div>
             </div>
           </div>
 

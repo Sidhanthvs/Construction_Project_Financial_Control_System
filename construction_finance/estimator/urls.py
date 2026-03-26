@@ -1,8 +1,8 @@
-from django.urls import path
+﻿from django.urls import path
 
 from . import views
 
 urlpatterns = [
-    path("predict/", views.predict_cost, name="predict_cost"),
-    path("health/", views.health_check, name="estimator_health"),
+    path('', views.index, name='index'),
+    path('predict/', views.predict_cost, name='predict_cost'),
 ]

@@ -1,0 +1,101 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Estimation Result</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 920px;
+            margin: 20px auto;
+            padding: 10px;
+            line-height: 1.5;
+        }
+        .card {
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 14px;
+            margin-bottom: 14px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: left;
+        }
+        th {
+            background: #f5f5f5;
+        }
+    </style>
+</head>
+<body>
+    {% load estimator_extras %}
+    <h1>Estimated Construction Cost</h1>
+
+    {% if error %}
+        <div class="card">
+            <p>{{ error }}</p>
+        </div>
+    {% else %}
+        <div class="card">
+            <p><strong>Estimated Total Cost:</strong> Rs. {{ predicted_cost|inr_readable }}</p>
+            <p><strong>Selected Options {{ adjustment_label|title }}:</strong> Rs. {{ option_adjustment|inr_readable }}</p>
+            <p><strong>Total Built-up Area Used:</strong> {{ total_area }} sq ft</p>
+            <p><strong>Approximate Area Per Floor:</strong> {{ per_floor_area }} sq ft</p>
+            <p><strong>Approximate Timeline:</strong> {{ timeline }}</p>
+            <p>{{ timeline_note }}</p>
+            <p>{{ cost_note }}</p>
+            <p>{{ dataset_note }}</p>
+        </div>
+
+        <div class="card">
+            <h2>Cost Breakdown</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Component</th>
+                        <th>Cost (Rs.)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in breakdown_items %}
+                    <tr>
+                        <td>{{ item.name }}</td>
+                        <td>Rs. {{ item.value|inr_readable }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="card">
+            <h2>Selected Inputs</h2>
+            <p><strong>Foundation:</strong> {{ selected_options.foundation }}</p>
+            <p><strong>Quality:</strong> {{ selected_options.quality }}</p>
+            <p><strong>Roofing:</strong> {{ selected_options.roofing_type }}</p>
+            <p><strong>Flooring:</strong> {{ selected_options.flooring_type }}</p>
+            <p><strong>Wall Material:</strong> {{ selected_options.wall_type }}</p>
+            <p><strong>Site Access:</strong> {{ selected_options.site_access }}</p>
+            <p><strong>Land Condition:</strong> {{ selected_options.land_condition }}</p>
+            <p><strong>Water Tank Size:</strong> {{ selected_options.water_tank_size }} L</p>
+            <p><strong>Electrical Scope:</strong> {{ selected_options.electrical_level }}</p>
+            <p><strong>Plumbing Scope:</strong> {{ selected_options.plumbing_level }}</p>
+            <p><strong>Bedrooms:</strong> {{ bedroom_count }}</p>
+            <p><strong>Living Rooms:</strong> {{ living_room_count }}</p>
+            <p><strong>Guest Rooms:</strong> {{ guest_room_count }}</p>
+            <p><strong>Other Rooms:</strong> {{ other_room_count }}</p>
+            <p><strong>Rooms:</strong> {{ room_count }}</p>
+            <p><strong>Windows Per Room:</strong> {{ windows_per_room }}</p>
+            <p><strong>Estimated Windows:</strong> {{ window_count }}</p>
+            <p><strong>Estimated Doors:</strong> {{ door_count }}</p>
+            <p><strong>Wood Works Quality:</strong> {{ woodwork_tier }}</p>
+        </div>
+    {% endif %}
+
+    <a href="{% url 'index' %}">Back to form</a>
+</body>
+</html>

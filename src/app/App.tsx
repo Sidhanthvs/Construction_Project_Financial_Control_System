@@ -9,6 +9,7 @@ import Contractors from './pages/Contractors';
 import Payments from './pages/Payments';
 import Reports from './pages/Reports';
 import Estimator from './pages/Estimator';
+import AIModels from './pages/AIModels';
 import AdminUsers from './pages/AdminUsers';
 import Login from './pages/Login';
 import Register from './pages/Register';
@@ -86,6 +87,7 @@ export default function App() {
             <Route path="/payments" element={<Payments />} />
             <Route path="/reports" element={<Reports />} />
             <Route path="/estimator" element={<Estimator />} />
+            <Route path="/ai-models" element={<AIModels />} />
             <Route path="/login" element={<Navigate to="/" replace />} />
             <Route path="/register" element={<Navigate to="/" replace />} />
             <Route path="*" element={<Navigate to="/" replace />} />
