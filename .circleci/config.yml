@@ -43,7 +43,7 @@ jobs:
     steps:
       - checkout
       - run: npm ci
-      - run: npx playwright install --with-deps
+      - run: node ./node_modules/@playwright/test/cli.js install --with-deps
       - run: npm run e2e
 
 workflows:
