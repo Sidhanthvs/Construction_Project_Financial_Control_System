@@ -27,6 +27,8 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: './src/setupTests.ts',
     globals: true,
+    include: ['src/**/*.{test,spec}.{ts,tsx}'],
+    exclude: ['tests/e2e/**'],
   },
 
   // File types to support raw imports. Never add .css, .tsx, or .ts files to this.
