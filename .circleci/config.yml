@@ -36,6 +36,15 @@ jobs:
       - run: npm ci
       - run: npm run test
       - run: npm run build
+  frontend_e2e:
+    docker:
+      - image: cimg/node:20.11
+    working_directory: ~/project
+    steps:
+      - checkout
+      - run: npm ci
+      - run: npx playwright install --with-deps
+      - run: npm run e2e
 
 workflows:
   version: 2
@@ -43,3 +52,6 @@ workflows:
     jobs:
       - backend_test
       - frontend_build
+      - frontend_e2e:
+          requires:
+            - frontend_build
