@@ -1,0 +1,44 @@
+version: 2.1
+
+jobs:
+  backend_test:
+    docker:
+      - image: cimg/python:3.12
+        environment:
+          DB_HOST: localhost
+          DB_PORT: "5432"
+          DB_USER: postgres
+          DB_PASSWORD: postgres
+          DB_NAME: construction_finance
+          ADMIN_DB_NAME: construction_finance_admin
+          ADMIN_DB_USER: postgres
+          ADMIN_DB_PASSWORD: postgres
+      - image: cimg/postgres:15.6
+        environment:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: construction_finance
+    working_directory: ~/project
+    steps:
+      - checkout
+      - run: python -m venv .venv
+      - run: . .venv/bin/activate && pip install -r requirements.txt
+      - run: sudo apt-get update && sudo apt-get install -y postgresql-client
+      - run: PGPASSWORD=postgres psql -h localhost -U postgres -d postgres -c "CREATE DATABASE construction_finance_admin;"
+      - run: . .venv/bin/activate && python construction_finance/manage.py test
+
+  frontend_build:
+    docker:
+      - image: cimg/node:20.11
+    working_directory: ~/project
+    steps:
+      - checkout
+      - run: npm ci
+      - run: npm run build
+
+workflows:
+  version: 2
+  everything:
+    jobs:
+      - backend_test
+      - frontend_build
