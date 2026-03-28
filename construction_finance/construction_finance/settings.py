@@ -101,7 +101,7 @@ DATABASES = {
 STATIC_URL = "/static/"
 
 STATICFILES_DIRS = [
-    BASE_DIR / "dist",
+    BASE_DIR.parent/ "dist",
 ]
 
 STATIC_ROOT = BASE_DIR / "staticfiles"
