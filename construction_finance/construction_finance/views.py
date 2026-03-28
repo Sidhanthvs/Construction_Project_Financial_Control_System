@@ -14,12 +14,17 @@ def _redirect_with_query(request, destination):
     return HttpResponseRedirect(target)
 
 
-# ✅ React SPA loader
+from django.conf import settings
+from django.http import Http404
+from django.shortcuts import render
+from django.views.decorators.http import require_GET
+
+
 @require_GET
 def spa_index(request, path=""):
-    index_file = Path(settings.BASE_DIR) / "dist" / "index.html"
-
-    if not index_file.exists():
+    try:
+        return render(request, "index.html")
+    except Exception:
         if settings.DEBUG:
             return render(
                 request,
@@ -29,12 +34,6 @@ def spa_index(request, path=""):
                 },
             )
         raise Http404("Frontend build not found.")
-
-    return HttpResponse(
-        index_file.read_text(encoding="utf-8"),
-        content_type="text/html"
-    )
-
 
 # ✅ Redirects (NO circular import issue now)
 @require_GET
