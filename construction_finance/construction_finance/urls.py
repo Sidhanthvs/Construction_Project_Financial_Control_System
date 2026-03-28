@@ -36,9 +36,10 @@ urlpatterns = [
     # ✅ ADMIN LOGIN (ROOT)
     path("", admin_portal_views.login_view, name="admin_login"),
 
-    # ✅ REACT APP (USER LOGIN)
+    # ✅ USER FRONTEND (REACT)
     path("app/", project_views.spa_index, name="spa_root"),
     re_path(r"^app/.*$", project_views.spa_index, name="spa_catchall"),
 ]
 
+# Static media
 urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
