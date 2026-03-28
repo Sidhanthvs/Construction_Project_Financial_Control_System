@@ -1,52 +1,47 @@
-from django.contrib import admin
-from django.urls import path, include, re_path
 from django.conf import settings
-from django.conf.urls.static import static
-
-from reports.views import dashboard
-from accounts import views as account_api_views
-from projects import views as project_api_views
-from admin_portal import views as admin_portal_views
-from construction_finance import views as project_views   # ✅ ADD THIS
+from django.http import Http404, HttpResponse, HttpResponseRedirect
+from django.shortcuts import render
+from django.views.decorators.http import require_GET
+from pathlib import Path
 
 
-urlpatterns = [
-    path('admin/', admin.site.urls),
+def _redirect_with_query(request, destination):
+    query_string = request.META.get("QUERY_STRING", "").strip()
+    target = destination
+    if query_string:
+        separator = "&" if "?" in destination else "?"
+        target = f"{destination}{separator}{query_string}"
+    return HttpResponseRedirect(target)
 
-    # Admin portal routes
-    path('admin-portal/', include('admin_portal.urls')),
 
-    # ✅ Admin login at /app/
-    path('app/', admin_portal_views.login_view, name='admin_login'),
+# ✅ React SPA loader
+@require_GET
+def spa_index(request, path=""):
+    index_file = Path(settings.BASE_DIR) / "dist" / "index.html"
 
-    # Other admin-related aliases
-    path('backend-admin-login/', admin_portal_views.login_view),
-    path('backend-admin-register/', admin_portal_views.register_view),
-    path('backend-admin-users/', account_api_views.user_list),
+    if not index_file.exists():
+        if settings.DEBUG:
+            return render(
+                request,
+                "frontend_not_found.html",
+                {
+                    "message": "Frontend build not found. Run `npm run build`."
+                },
+            )
+        raise Http404("Frontend build not found.")
 
-    # API routes
-    path('reports/', include('reports.urls')),
-    path('projects/', include('projects.urls')),
-    path('finance/', include('finance.urls')),
-    path('accounts/', include('accounts.urls')),
+    return HttpResponse(
+        index_file.read_text(encoding="utf-8"),
+        content_type="text/html"
+    )
 
-    path('api/auth/register/', account_api_views.api_register),
-    path('api/auth/login/', account_api_views.api_login),
-    path('api/auth/logout/', account_api_views.api_logout),
-    path('api/auth/session/', account_api_views.api_session),
-    path('api/auth/notifications/', account_api_views.api_notifications),
-    path('api/auth/admin/user-projects/', account_api_views.api_admin_user_projects),
 
-    path('api/projects/', project_api_views.api_projects),
-    path('api/projects/<int:pk>/', project_api_views.api_project_detail),
-    path('api/finance/', include('finance.api_urls')),
-    path('api/estimator/', include('estimator.urls')),
+# ✅ Redirects (NO circular import issue now)
+@require_GET
+def frontend_login_redirect(request):
+    return _redirect_with_query(request, "/app/")
 
-    # ✅ React app at ROOT (/)
-    path('', project_views.spa_index, name='spa_root'),
 
-    # ✅ Catch all frontend routes
-    re_path(r'^(?!admin|api|reports|projects|finance|accounts).*$', project_views.spa_index),
-]
-
-urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+@require_GET
+def frontend_register_redirect(request):
+    return _redirect_with_query(request, "/app/register/")
