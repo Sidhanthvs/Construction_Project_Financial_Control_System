@@ -96,14 +96,6 @@ DATABASES = {
         default=os.getenv("DATABASE_URL")
     ),
 
-    "admin_db": dj_database_url.parse(
-        os.getenv("ADMIN_DATABASE_URL")
-    )
-}
-
-# ✅ KEEP ROUTER
-DATABASE_ROUTERS = ["construction_finance.db_router.AdminPortalRouter"]
-
 
 # ================= STATIC ================= #
 
