@@ -1,8 +1,7 @@
 from django.conf import settings
-from django.http import Http404, HttpResponse, HttpResponseRedirect
+from django.http import Http404, HttpResponseRedirect
 from django.shortcuts import render
 from django.views.decorators.http import require_GET
-from pathlib import Path
 
 
 def _redirect_with_query(request, destination):
@@ -14,16 +13,11 @@ def _redirect_with_query(request, destination):
     return HttpResponseRedirect(target)
 
 
-from django.conf import settings
-from django.http import Http404
-from django.shortcuts import render
-from django.views.decorators.http import require_GET
-
-
+# ✅ React SPA loader (USER FRONTEND)
 @require_GET
 def spa_index(request, path=""):
     try:
-        return render(request, "index.html")
+        return render(request, "index.html")  # React entry point
     except Exception:
         if settings.DEBUG:
             return render(
@@ -35,12 +29,13 @@ def spa_index(request, path=""):
             )
         raise Http404("Frontend build not found.")
 
-# ✅ Redirects (NO circular import issue now)
+
+# ✅ OPTIONAL (only if used anywhere)
 @require_GET
 def frontend_login_redirect(request):
-    return _redirect_with_query(request, "/app/")
+    return _redirect_with_query(request, "/")
 
 
 @require_GET
 def frontend_register_redirect(request):
-    return _redirect_with_query(request, "/app/register/")
+    return _redirect_with_query(request, "/register/")
