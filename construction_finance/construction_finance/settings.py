@@ -5,6 +5,7 @@ Django settings for construction_finance project.
 import os
 from pathlib import Path
 from urllib.parse import unquote, urlparse
+import dj_database_url   # ✅ IMPORTANT
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -21,61 +22,16 @@ def env_list(name, default=""):
     return [item.strip() for item in value.split(",") if item.strip()]
 
 
-def parse_database_url(raw_url):
-    parsed = urlparse(raw_url)
-    scheme = parsed.scheme.lower()
-
-    if scheme in {"postgres", "postgresql"}:
-        return {
-            "ENGINE": "django.db.backends.postgresql",
-            "NAME": unquote(parsed.path.lstrip("/")),
-            "USER": unquote(parsed.username or ""),
-            "PASSWORD": unquote(parsed.password or ""),
-            "HOST": parsed.hostname or "",
-            "PORT": str(parsed.port or ""),
-        }
-
-    if scheme == "sqlite":
-        db_path = unquote(parsed.path or "")
-        if db_path.startswith("/"):
-            db_path = db_path[1:]
-        if not db_path:
-            db_path = "db.sqlite3"
-
-        resolved_path = Path(db_path)
-        if not resolved_path.is_absolute():
-            resolved_path = BASE_DIR / resolved_path
-
-        return {
-            "ENGINE": "django.db.backends.sqlite3",
-            "NAME": str(resolved_path),
-        }
-
-    raise ValueError(f"Unsupported database URL scheme: {parsed.scheme}")
-
-
-def database_config(*, url_env, prefix, default_name, default_user="postgres", default_password="9356", default_host="localhost", default_port="5432"):
-    database_url = os.getenv(url_env)
-    if database_url:
-        return parse_database_url(database_url)
-
-    return {
-        "ENGINE": os.getenv(f"{prefix}_ENGINE", "django.db.backends.postgresql"),
-        "NAME": os.getenv(f"{prefix}_NAME", default_name),
-        "USER": os.getenv(f"{prefix}_USER", default_user),
-        "PASSWORD": os.getenv(f"{prefix}_PASSWORD", default_password),
-        "HOST": os.getenv(f"{prefix}_HOST", default_host),
-        "PORT": os.getenv(f"{prefix}_PORT", default_port),
-    }
-
-
 SECRET_KEY = os.getenv("DJANGO_SECRET_KEY", "unsafe-key")
-DEBUG = True
 
-ALLOWED_HOSTS = ["*"]
+DEBUG = False   # ✅ PRODUCTION
 
-CSRF_TRUSTED_ORIGINS = env_list("DJANGO_CSRF_TRUSTED_ORIGINS")
+ALLOWED_HOSTS = [".onrender.com"]   # ✅ REQUIRED
 
+CSRF_TRUSTED_ORIGINS = ["https://*.onrender.com"]
+
+
+# ================= APPS ================= #
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -93,6 +49,8 @@ INSTALLED_APPS = [
 ]
 
 
+# ================= MIDDLEWARE ================= #
+
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
@@ -107,7 +65,8 @@ MIDDLEWARE = [
 ROOT_URLCONF = "construction_finance.urls"
 
 
-# ✅ TEMPLATES (KEEP BOTH)
+# ================= TEMPLATES ================= #
+
 TEMPLATES = [
     {
         "BACKEND": "django.template.backends.django.DjangoTemplates",
@@ -130,45 +89,34 @@ TEMPLATES = [
 WSGI_APPLICATION = "construction_finance.wsgi.application"
 
 
-# ================= DATABASE ================= #
-
-default_database = database_config(
-    url_env="DATABASE_URL",
-    prefix="DB",
-    default_name="construction_finance",
-)
+# ================= DATABASE (MULTI DB FOR RENDER) ================= #
 
 DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.postgresql",
-        "NAME": "construction_finance",
-        "USER": "postgres",
-        "PASSWORD": "9356",
-        "HOST": "localhost",
-        "PORT": "5432",
-    },
+    "default": dj_database_url.config(
+        default=os.getenv("DATABASE_URL")
+    ),
 
-    "admin_db": {   # ✅ THIS NAME MUST MATCH ROUTER
-        "ENGINE": "django.db.backends.postgresql",
-        "NAME": "construction_finance_admin",  # ✅ your actual DB
-        "USER": "postgres",
-        "PASSWORD": "9356",
-        "HOST": "localhost",
-        "PORT": "5432",
-    },
+    "admin_db": dj_database_url.parse(
+        os.getenv("ADMIN_DATABASE_URL")
+    )
 }
 
+# ✅ KEEP ROUTER
+DATABASE_ROUTERS = ["construction_finance.db_router.AdminPortalRouter"]
 
-# ================= STATIC (FINAL FIX) ================= #
 
-STATIC_URL = "/static/"   # ✅ FIXED
+# ================= STATIC ================= #
+
+STATIC_URL = "/static/"
 
 STATICFILES_DIRS = [
-    BASE_DIR / "dist",    # ✅ IMPORTANT
+    BASE_DIR / "dist",
 ]
 
 STATIC_ROOT = BASE_DIR / "staticfiles"
 
+
+# ================= MEDIA ================= #
 
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
