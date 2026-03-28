@@ -72,7 +72,7 @@ TEMPLATES = [
         "BACKEND": "django.template.backends.django.DjangoTemplates",
         "DIRS": [
             BASE_DIR / "templates",
-            BASE_DIR / "dist",
+            BASE_DIR.parent / "dist",   # ✅ FIXED
         ],
         "APP_DIRS": True,
         "OPTIONS": {
@@ -84,7 +84,6 @@ TEMPLATES = [
         },
     },
 ]
-
 
 WSGI_APPLICATION = "construction_finance.wsgi.application"
 
