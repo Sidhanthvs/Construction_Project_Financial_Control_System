@@ -1,7 +1,7 @@
 from django.conf import settings
-from django.http import Http404, HttpResponseRedirect
-from django.shortcuts import render
+from django.http import Http404, HttpResponse, HttpResponseRedirect
 from django.views.decorators.http import require_GET
+from pathlib import Path
 
 
 def _redirect_with_query(request, destination):
@@ -13,24 +13,23 @@ def _redirect_with_query(request, destination):
     return HttpResponseRedirect(target)
 
 
-# ✅ React SPA loader (USER FRONTEND)
+# ✅ React SPA loader (FIXED)
 @require_GET
 def spa_index(request, path=""):
-    try:
-        return render(request, "index.html")  # React entry point
-    except Exception:
+    index_file = Path(settings.BASE_DIR).parent / "dist" / "index.html"
+
+    if not index_file.exists():
         if settings.DEBUG:
-            return render(
-                request,
-                "frontend_not_found.html",
-                {
-                    "message": "Frontend build not found. Run `npm run build`."
-                },
-            )
+            return HttpResponse("Frontend build not found. Run npm run build.")
         raise Http404("Frontend build not found.")
 
+    return HttpResponse(
+        index_file.read_text(encoding="utf-8"),
+        content_type="text/html",
+    )
 
-# ✅ OPTIONAL (only if used anywhere)
+
+# ✅ OPTIONAL redirects
 @require_GET
 def frontend_login_redirect(request):
     return _redirect_with_query(request, "/")
