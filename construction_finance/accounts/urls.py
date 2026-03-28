@@ -1,15 +1,18 @@
 from django.urls import path
-
-from construction_finance import views as project_views
+from django.views.generic import RedirectView
 
 from . import views
 
 
 urlpatterns = [
-    path("login/", project_views.frontend_login_redirect, name="login"),
+    # ✅ FIXED (no circular import)
+    path("login/", RedirectView.as_view(url="/app/"), name="login"),
+    path("register/", RedirectView.as_view(url="/app/register/"), name="register"),
+
     path("logout/", views.logout_page, name="logout"),
-    path("register/", project_views.frontend_register_redirect, name="register"),
     path("users/", views.user_list, name="user_list"),
+
+    # API routes
     path("api/register/", views.api_register, name="api_register"),
     path("api/login/", views.api_login, name="api_login"),
     path("api/logout/", views.api_logout, name="api_logout"),
