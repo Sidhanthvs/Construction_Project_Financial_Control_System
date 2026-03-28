@@ -72,7 +72,7 @@ TEMPLATES = [
         "BACKEND": "django.template.backends.django.DjangoTemplates",
         "DIRS": [
             BASE_DIR / "templates",
-            BASE_DIR.parent / "dist",   # ✅ FIXED
+            BASE_DIR.parent ,   # ✅ FIXED
         ],
         "APP_DIRS": True,
         "OPTIONS": {
