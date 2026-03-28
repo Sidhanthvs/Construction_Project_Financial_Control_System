@@ -15,6 +15,9 @@ import Login from './pages/Login';
 import Register from './pages/Register';
 import { AuthUser } from './types/auth';
 
+const routerBasename =
+  ((import.meta.env.VITE_APP_BASENAME as string | undefined) ?? '/').replace(/\/$/, '') || '/';
+
 interface SessionResponse {
   authenticated: boolean;
   user?: AuthUser;
@@ -67,7 +70,7 @@ export default function App() {
   }
 
   return (
-    <BrowserRouter>
+    <BrowserRouter basename={routerBasename === '/' ? undefined : routerBasename}>
       {user ? (
         <Layout user={user} onLogout={handleLogout}>
           <Routes>
@@ -95,9 +98,10 @@ export default function App() {
         </Layout>
       ) : (
         <Routes>
-          <Route path="/login" element={<Login onLoginSuccess={setUser} />} />
+          <Route path="/" element={<Login onLoginSuccess={setUser} />} />
+          <Route path="/login" element={<Navigate to="/" replace />} />
           <Route path="/register" element={<Register />} />
-          <Route path="*" element={<Navigate to="/login" replace />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       )}
     </BrowserRouter>

@@ -921,14 +921,17 @@ def predict_cost(request):
         }
         
         if is_json:
+            labor_cost = round(predicted_cost - adjusted_component_total, 2)
+            labor_rate = round((labor_cost / adjusted_component_total * 100), 2) if adjusted_component_total else 0
+
             return JsonResponse({
                 "predicted_cost": predicted_cost,
                 "base_cost": model_base_cost,
                 "cost_before_labor": adjusted_component_total,
                 "plan_drawing_cost": 0,
                 "land_leveling_cost": 0,
-                "labor_cost": 0,
-                "labor_rate": 0,
+                "labor_cost": labor_cost,
+                "labor_rate": labor_rate,
                 "built_up_area": total_area,
                 "timeline": timeline_data.get("timeline", ""),
                 "timeline_months_min": int(timeline_data.get("timeline_start_months", 0)),

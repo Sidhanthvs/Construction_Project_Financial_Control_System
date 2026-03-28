@@ -16,69 +16,61 @@
                 radial-gradient(circle at bottom right, rgba(34, 197, 94, 0.16), transparent 28%),
                 linear-gradient(135deg, #eef5ff 0%, #ffffff 46%, #f3faf5 100%);
             color: #16304d;
+            display: flex;
+            align-items: center;
+            justify-content: center;
         }
 
-        .auth-shell {
-            min-height: 100vh;
-            display: grid;
-            grid-template-columns: minmax(320px, 1.1fr) minmax(360px, 460px);
-            gap: 2rem;
-            align-items: center;
+        .login-container {
+            width: 100%;
+            max-width: 400px;
             padding: 2rem;
         }
 
-        .auth-hero,
-        .auth-card {
-            border-radius: 30px;
+        .login-card {
+            background: rgba(255, 255, 255, 0.96);
+            border-radius: 16px;
             border: 1px solid rgba(148, 163, 184, 0.22);
             box-shadow: 0 24px 48px rgba(15, 23, 42, 0.08);
-            backdrop-filter: blur(20px);
+            padding: 2rem;
         }
 
-        .auth-hero {
-            background: linear-gradient(160deg, rgba(16, 36, 63, 0.96), rgba(22, 57, 97, 0.92));
-            color: white;
-            padding: 2.5rem;
-            min-height: 520px;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
+        .login-header {
+            text-align: center;
+            margin-bottom: 2rem;
         }
 
-        .auth-mark {
-            width: 64px;
-            height: 64px;
-            border-radius: 20px;
+        .login-icon {
+            width: 56px;
+            height: 56px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #60a5fa, #2563eb);
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            background: linear-gradient(135deg, #60a5fa, #2563eb);
-            box-shadow: 0 18px 36px rgba(37, 99, 235, 0.28);
-            font-size: 1.4rem;
-        }
-
-        .auth-card {
-            background: rgba(255, 255, 255, 0.94);
-            padding: 2rem;
-        }
-
-        .pill-note {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.45rem;
-            padding: 0.45rem 0.8rem;
-            border-radius: 999px;
-            background: #eaf3ff;
-            color: #1d4ed8;
-            font-size: 0.82rem;
-            font-weight: 600;
+            font-size: 1.5rem;
+            color: white;
             margin-bottom: 1rem;
+            box-shadow: 0 12px 24px rgba(37, 99, 235, 0.2);
+        }
+
+        .login-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #1f2937;
+            margin-bottom: 0.25rem;
+        }
+
+        .login-subtitle {
+            font-size: 0.9rem;
+            color: #6b7280;
         }
 
         .form-control {
-            border-radius: 16px;
+            border-radius: 10px;
             padding: 0.85rem 0.95rem;
             border-color: #d7e0ec;
+            font-size: 0.95rem;
         }
 
         .form-control:focus {
@@ -86,80 +78,51 @@
             box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.12);
         }
 
-        .btn-primary {
-            border-radius: 16px;
+        .form-label {
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .btn-login {
+            border-radius: 10px;
             padding: 0.85rem 1rem;
             font-weight: 600;
             background: linear-gradient(135deg, #2563eb, #1d4ed8);
             border: none;
-            box-shadow: 0 16px 28px rgba(37, 99, 235, 0.18);
+            box-shadow: 0 12px 24px rgba(37, 99, 235, 0.2);
+            font-size: 0.95rem;
         }
 
-        .auth-feature {
-            border-radius: 20px;
-            padding: 1rem 1.1rem;
-            background: rgba(255, 255, 255, 0.08);
-            border: 1px solid rgba(255, 255, 255, 0.08);
+        .btn-login:hover {
+            background: linear-gradient(135deg, #1d4ed8, #1e40af);
+            transform: translateY(-2px);
+            box-shadow: 0 16px 32px rgba(37, 99, 235, 0.28);
         }
 
-        .auth-feature i {
-            color: #93c5fd;
-        }
-
-        @media (max-width: 991.98px) {
-            .auth-shell {
-                grid-template-columns: 1fr;
-                padding: 1rem;
-            }
-
-            .auth-hero {
-                min-height: auto;
-            }
+        .alert-error {
+            border-radius: 10px;
+            background: #fef2f2;
+            border-color: #fecaca;
+            color: #991b1b;
         }
     </style>
 </head>
 <body>
-    <div class="auth-shell">
-        <section class="auth-hero">
-            <div>
-                <div class="auth-mark mb-4">
-                    <i class="bi bi-shield-lock"></i>
+    <div class="login-container">
+        <div class="login-card">
+            <div class="login-header">
+                <div class="login-icon">
+                    <i class="bi bi-shield-check"></i>
                 </div>
-                <div class="pill-note">
-                    <i class="bi bi-check-circle-fill"></i>
-                    No user-type selection required here
-                </div>
-                <h1 class="display-6 fw-semibold mb-3">Backend admin access for the operational side of the platform.</h1>
-                <p class="text-white-50 fs-5 mb-0">
-                    Sign in with your backend admin credentials to review frontend users and assigned projects. User role selection stays on the frontend user flows only.
-                </p>
-            </div>
-
-            <div class="d-grid gap-3">
-                <div class="auth-feature">
-                    <div class="fw-semibold mb-1"><i class="bi bi-people me-2"></i>Review user ownership</div>
-                    <div class="text-white-50 small">Inspect who owns which projects without switching back into the user-facing app.</div>
-                </div>
-                <div class="auth-feature">
-                    <div class="fw-semibold mb-1"><i class="bi bi-kanban me-2"></i>Track assignments quickly</div>
-                    <div class="text-white-50 small">See project counts, role distribution, and user details in one focused workspace.</div>
-                </div>
-            </div>
-        </section>
-
-        <section class="auth-card">
-            <div class="mb-4">
-                <div class="pill-note">
-                    <i class="bi bi-person-badge"></i>
-                    Backend Admin Login
-                </div>
-                <h2 class="h3 mb-2">Sign in</h2>
-                <p class="text-muted mb-0">Use your backend admin username and password. No frontend role prompt appears on this screen.</p>
+                <h1 class="login-title">Admin Portal</h1>
+                <p class="login-subtitle">Backend administrator access</p>
             </div>
 
             {% if messages %}
                 {% for message in messages %}
-                    <div class="alert {% if message.tags == 'success' %}alert-success{% else %}alert-danger{% endif %} border-0 rounded-4 py-3">
+                    <div class="alert alert-error border-0 rounded-3 py-3 mb-3">
                         {{ message }}
                     </div>
                 {% endfor %}
@@ -168,20 +131,16 @@
             <form method="post" class="d-grid gap-3">
                 {% csrf_token %}
                 <div>
-                    <label class="form-label fw-semibold">Username</label>
-                    <input type="text" name="username" class="form-control" value="{{ request.POST.username|default:'' }}" required>
+                    <label class="form-label" for="username">Username</label>
+                    <input type="text" id="username" name="username" class="form-control" placeholder="Enter your username" value="{{ request.POST.username|default:'' }}" required>
                 </div>
                 <div>
-                    <label class="form-label fw-semibold">Password</label>
-                    <input type="password" name="password" class="form-control" required>
+                    <label class="form-label" for="password">Password</label>
+                    <input type="password" id="password" name="password" class="form-control" placeholder="Enter your password" required>
                 </div>
-                <button type="submit" class="btn btn-primary w-100">Continue to Backend Admin</button>
+                <button type="submit" class="btn btn-primary btn-login w-100">Sign In</button>
             </form>
-
-            <div class="text-center text-muted mt-4">
-                Backend access is managed separately for authorized admins.
-            </div>
-        </section>
+        </div>
     </div>
 </body>
 </html>

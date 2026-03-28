@@ -99,10 +99,10 @@ def dashboard(request):
             )
 
     context = {
-        'total_budget': total_budget / 1000000,
-        'total_spent': total_spent / 1000000,
-        'remaining_budget': remaining_budget / 1000000,
-        'predicted_cost': predicted_final_cost / 1000000,
+        'total_budget': total_budget,
+        'total_spent': total_spent,
+        'remaining_budget': remaining_budget,
+        'predicted_cost': predicted_final_cost,
         'project_count': project_count,
         'pending_payments_count': pending_payments_count,
         'delayed_projects_count': delayed_projects_count,

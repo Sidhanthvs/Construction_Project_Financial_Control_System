@@ -18,20 +18,6 @@ from .forms import RegistrationForm
 PUBLIC_AUTH_ROLES = {'project_manager', 'accountant'}
 
 
-def register(request):
-    if request.method == 'POST':
-        post_data = request.POST.copy()
-        post_data.setdefault('role', 'project_manager')
-        form = RegistrationForm(post_data)
-        if form.is_valid():
-            form.save()
-            messages.success(request, 'Account created successfully! You can now sign in.')
-            return redirect('login')
-    else:
-        form = RegistrationForm()
-    return render(request, 'accounts/register.html', {'form': form})
-
-
 def logout_page(request):
     logout(request)
     return redirect('login')

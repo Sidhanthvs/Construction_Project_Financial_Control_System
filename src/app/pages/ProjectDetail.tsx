@@ -4,6 +4,19 @@ import { ArrowLeft, Trash2 } from 'lucide-react';
 import Badge from '../components/Badge';
 import Button from '../components/Button';
 
+const formatCurrency = (value: number): string => {
+  if (value === 0) {
+    return '₹0';
+  }
+  if (value < 100_000) {
+    return `₹${value.toFixed(0)}`;
+  }
+  if (value < 10_000_000) {
+    return `₹${(value / 100_000).toFixed(2)}L`;
+  }
+  return `₹${(value / 10_000_000).toFixed(2)}Cr`;
+};
+
 interface ProjectItem {
   id: number;
   name: string;
@@ -224,7 +237,7 @@ export default function ProjectDetail() {
 
             <div>
               <p className="text-sm text-gray-600">Total Budget</p>
-              <p className="text-2xl font-bold text-gray-900">₹{(project.totalBudget / 1000000).toFixed(2)}M</p>
+              <p className="text-2xl font-bold text-gray-900">{formatCurrency(project.totalBudget)}</p>
             </div>
           </div>
         </div>
@@ -309,8 +322,8 @@ export default function ProjectDetail() {
 
         <div className="space-y-2">
           <div className="flex justify-between text-sm">
-            <span className="text-gray-600">Allocated: ₹{(totalAllocated / 1000000).toFixed(2)}M</span>
-            <span className="text-gray-600">Total: ₹{(project.totalBudget / 1000000).toFixed(2)}M</span>
+            <span className="text-gray-600">Allocated: {formatCurrency(totalAllocated)}</span>
+            <span className="text-gray-600">Total: {formatCurrency(project.totalBudget)}</span>
           </div>
 
           <div className="w-full bg-gray-200 rounded-full h-4 overflow-hidden">
@@ -340,7 +353,7 @@ export default function ProjectDetail() {
             </span>
             {allocationPercentage > 100 && (
               <span className="text-red-600 font-medium">
-                Over budget by ₹{((totalAllocated - project.totalBudget) / 1000000).toFixed(2)}M
+                Over budget by {formatCurrency(totalAllocated - project.totalBudget)}
               </span>
             )}
           </div>

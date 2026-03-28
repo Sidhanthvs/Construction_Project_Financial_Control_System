@@ -1,10 +1,14 @@
 django>=5.0
+gunicorn
+whitenoise
 psycopg2-binary
-pandas
-xlsxwriter
-reportlab
-pillow
+dj-database-url
 
+pandas
 numpy
 joblib
 scikit-learn
+
+xlsxwriter
+reportlab
+pillow

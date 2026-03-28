@@ -107,7 +107,6 @@ export default function Login({ onLoginSuccess }: LoginProps) {
               Sign into the construction finance workspace built for daily project operations.
             </h1>
 
-
             <div className="mt-10 grid gap-4 sm:grid-cols-3">
               {roleOptions.map((option) => {
                 const Icon = option.icon;
@@ -202,10 +201,6 @@ export default function Login({ onLoginSuccess }: LoginProps) {
               {isSubmitting ? 'Signing in...' : 'Sign In'}
             </button>
           </form>
-
-          <div className="mt-5 rounded-2xl border border-emerald-100 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
-            Backend admin login is separate. That screen now stays role-free as requested.
-          </div>
 
           <p className="mt-6 text-center text-sm text-slate-500">
             Need a user account?{' '}

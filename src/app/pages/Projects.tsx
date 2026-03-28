@@ -5,6 +5,19 @@ import Badge from '../components/Badge';
 import Button from '../components/Button';
 import Modal from '../components/Modal';
 
+const formatCurrency = (value: number): string => {
+  if (value === 0) {
+    return '₹0';
+  }
+  if (value < 100_000) {
+    return `₹${value.toFixed(0)}`;
+  }
+  if (value < 10_000_000) {
+    return `₹${(value / 100_000).toFixed(2)}L`;
+  }
+  return `₹${(value / 10_000_000).toFixed(2)}Cr`;
+};
+
 interface ProjectItem {
   id: number;
   name: string;
@@ -202,7 +215,7 @@ export default function Projects() {
                       <div className="text-sm text-gray-700">{project.endDate}</div>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
-                      <div className="text-sm font-medium text-gray-900">₹{(project.totalBudget / 1000000).toFixed(1)}M</div>
+                      <div className="text-sm font-medium text-gray-900">{formatCurrency(project.totalBudget)}</div>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
                       <Badge variant={project.status === 'Active' ? 'success' : 'default'}>{project.status}</Badge>

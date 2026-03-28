@@ -100,7 +100,7 @@ export default function Register() {
       }
 
       setSuccess(data.message || 'Account created successfully. Redirecting to login...');
-      setTimeout(() => navigate('/login'), 1000);
+      setTimeout(() => navigate('/'), 1000);
     } catch (submitError) {
       setError(submitError instanceof Error ? submitError.message : 'Unexpected error.');
     } finally {
@@ -284,11 +284,6 @@ export default function Register() {
               </div>
             </div>
 
-            <div className="md:col-span-2 rounded-2xl border border-amber-100 bg-amber-50 px-4 py-3 text-sm text-amber-800">
-              Admin accounts are intentionally excluded from public registration. Backend admin access is
-              created separately to keep elevated permissions isolated.
-            </div>
-
             <div className="md:col-span-2">
               <button
                 type="submit"
@@ -302,7 +297,7 @@ export default function Register() {
 
           <p className="mt-6 text-center text-sm text-slate-500">
             Already have an account?{' '}
-            <Link to="/login" className="font-semibold text-blue-600 transition hover:text-blue-700">
+            <Link to="/" className="font-semibold text-blue-600 transition hover:text-blue-700">
               Sign in
             </Link>
           </p>

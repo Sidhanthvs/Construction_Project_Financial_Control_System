@@ -5,6 +5,19 @@ import Button from '../components/Button';
 import Modal from '../components/Modal';
 import { parseJsonResponse } from '../utils/http';
 
+const formatCurrency = (value: number): string => {
+  if (value === 0) {
+    return '₹0';
+  }
+  if (value < 100_000) {
+    return `₹${value.toFixed(0)}`;
+  }
+  if (value < 10_000_000) {
+    return `₹${(value / 100_000).toFixed(2)}L`;
+  }
+  return `₹${(value / 10_000_000).toFixed(2)}Cr`;
+};
+
 interface ProjectItem {
   id: number;
   name: string;
@@ -258,7 +271,7 @@ export default function Payments() {
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
                       <div className="text-sm font-medium text-gray-900">
-                        ₹{payment.amount.toLocaleString('en-IN')}
+                        {formatCurrency(payment.amount)}
                       </div>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">

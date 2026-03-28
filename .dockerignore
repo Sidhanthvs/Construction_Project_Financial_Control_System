@@ -1,0 +1,15 @@
+.git
+.gitignore
+.venv
+venv
+env
+node_modules
+.npm-cache
+staticfiles
+construction_finance/static/frontend
+django-server.log
+django-server.err.log
+playwright-report
+test-results
+dist
+

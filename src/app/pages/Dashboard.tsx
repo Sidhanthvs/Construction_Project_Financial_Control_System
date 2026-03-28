@@ -68,8 +68,22 @@ const defaultTotals: SummaryTotals = {
 
 const pieColors = ['#2563EB', '#0F766E', '#F59E0B', '#DC2626', '#7C3AED', '#0891B2'];
 
-const formatInMillions = (value: number) => `₹${(value / 1_000_000).toFixed(1)}M`;
-const formatInThousands = (value: number) => `₹${(value / 1_000).toFixed(0)}K`;
+const formatCurrency = (value: number): string => {
+  if (value === 0) {
+    return '₹0';
+  }
+  // Indian numbering: 1 Lakh = 100,000; 1 Crore = 10,000,000
+  if (value < 100_000) {
+    return `₹${value.toFixed(0)}`;
+  }
+  if (value < 10_000_000) {
+    return `₹${(value / 100_000).toFixed(2)}L`;
+  }
+  return `₹${(value / 10_000_000).toFixed(2)}Cr`;
+};
+
+const formatInMillions = (value: number) => formatCurrency(value);
+const formatInThousands = (value: number) => formatCurrency(value);
 
 export default function Dashboard() {
   const [totals, setTotals] = useState<SummaryTotals>(defaultTotals);
