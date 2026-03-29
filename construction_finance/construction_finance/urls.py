@@ -37,14 +37,15 @@ urlpatterns = [
 
 # ================= REACT FRONTEND =================
 
-# Root React app
 urlpatterns += [
+    # Root React app
     path("", project_views.spa_index, name="spa_root"),
 
-    # ✅ FIXED SPA fallback (SAFE)
+    # ✅ SAFER SPA fallback (STRICT)
     re_path(
-        r"^(?!admin/|app/|api/|reports/|projects/|finance/|accounts/|static/|media/).*",
+        r"^(?!admin(?:/|$)|app(?:/|$)|api(?:/|$)|reports(?:/|$)|projects(?:/|$)|finance(?:/|$)|accounts(?:/|$)|static(?:/|$)|media(?:/|$)).*",
         project_views.spa_index,
+        name="spa_fallback",
     ),
 ]
 
