@@ -11,17 +11,20 @@ from projects import views as project_api_views
 urlpatterns = [
     path("admin/", admin.site.urls),
 
-    # ✅ ADMIN PORTAL (CORRECT WAY)
+    # ================= ADMIN PORTAL =================
     path("app/", include("admin_portal.urls")),
 
-    # backend routes
+    # ================= BACKEND ROUTES =================
     path("reports/", include("reports.urls")),
     path("projects/", include("projects.urls")),
     path("finance/", include("finance.urls")),
     path("accounts/", include("accounts.urls")),
 
-    # APIs
-    path("api/auth/register/", account_api_views.api_register),
+    # ================= APIs =================
+
+    # ❌ REMOVED REGISTER (IMPORTANT)
+    # path("api/auth/register/", account_api_views.api_register),
+
     path("api/auth/login/", account_api_views.api_login),
     path("api/auth/logout/", account_api_views.api_logout),
     path("api/auth/session/", account_api_views.api_session),
@@ -33,11 +36,17 @@ urlpatterns = [
     path("api/finance/", include("finance.api_urls")),
     path("api/estimator/", include("estimator.urls")),
 
-    # ✅ USER FRONTEND (React)
+    # ================= REACT FRONTEND =================
+
+    # Root
     path("", project_views.spa_index, name="spa_root"),
 
-    # ✅ SAFE SPA fallback
-    re_path(r"^(?!admin|api|app|reports|projects|finance|accounts).*$", project_views.spa_index),
+    # ⚠️ IMPORTANT FIX: SAFE SPA fallback
+    re_path(
+        r"^(?!admin|api|app|reports|projects|finance|accounts|static|media).*$",
+        project_views.spa_index
+    ),
 ]
 
+# ================= MEDIA =================
 urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
