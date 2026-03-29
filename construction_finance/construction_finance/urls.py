@@ -1,10 +1,9 @@
 from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib import admin
-from django.urls import include, path
+from django.urls import include, path, re_path
 
 from accounts import views as account_api_views
-from admin_portal import views as admin_portal_views
 from construction_finance import views as project_views
 from projects import views as project_api_views
 
@@ -12,8 +11,10 @@ from projects import views as project_api_views
 urlpatterns = [
     path("admin/", admin.site.urls),
 
+    # ✅ ADMIN PORTAL (CORRECT WAY)
+    path("app/", include("admin_portal.urls")),
+
     # backend routes
-    path("admin-portal/", include("admin_portal.urls")),
     path("reports/", include("reports.urls")),
     path("projects/", include("projects.urls")),
     path("finance/", include("finance.urls")),
@@ -32,11 +33,11 @@ urlpatterns = [
     path("api/finance/", include("finance.api_urls")),
     path("api/estimator/", include("estimator.urls")),
 
-    # ✅ USER FRONTEND (ROOT)
+    # ✅ USER FRONTEND (React)
     path("", project_views.spa_index, name="spa_root"),
 
-    # ✅ ADMIN LOGIN
-    path("app/", admin_portal_views.login_view, name="admin_login"),
+    # ✅ SAFE SPA fallback
+    re_path(r"^(?!admin|api|app|reports|projects|finance|accounts).*$", project_views.spa_index),
 ]
 
 urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
