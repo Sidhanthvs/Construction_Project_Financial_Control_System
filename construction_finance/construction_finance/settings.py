@@ -4,29 +4,18 @@ Django settings for construction_finance project.
 
 import os
 from pathlib import Path
-from urllib.parse import unquote, urlparse
-import dj_database_url   # ✅ IMPORTANT
+import dj_database_url
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 
-def env_bool(name, default=False):
-    value = os.getenv(name)
-    if value is None:
-        return default
-    return value.strip().lower() in {"1", "true", "yes", "on"}
-
-
-def env_list(name, default=""):
-    value = os.getenv(name, default)
-    return [item.strip() for item in value.split(",") if item.strip()]
-
+# ================= BASIC ================= #
 
 SECRET_KEY = os.getenv("DJANGO_SECRET_KEY", "unsafe-key")
 
-DEBUG = False   # ✅ PRODUCTION
+DEBUG = False  # ✅ PRODUCTION
 
-ALLOWED_HOSTS = [".onrender.com"]   # ✅ REQUIRED
+ALLOWED_HOSTS = [".onrender.com"]  # ✅ REQUIRED
 
 CSRF_TRUSTED_ORIGINS = ["https://*.onrender.com"]
 
@@ -40,6 +29,7 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+
     "accounts",
     "projects",
     "finance",
@@ -50,15 +40,19 @@ INSTALLED_APPS = [
 
 
 # ================= MIDDLEWARE ================= #
+
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
 
-    # ✅ ADD THIS LINE
+    # ✅ WhiteNoise for static files
     "whitenoise.middleware.WhiteNoiseMiddleware",
 
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
+
+    # ✅ CSRF (KEEP THIS)
     "django.middleware.csrf.CsrfViewMiddleware",
+
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
@@ -75,7 +69,9 @@ TEMPLATES = [
         "BACKEND": "django.template.backends.django.DjangoTemplates",
         "DIRS": [
             BASE_DIR / "templates",
-            BASE_DIR.parent ,   # ✅ FIXED
+
+            # ✅ IMPORTANT: React build folder
+            BASE_DIR.parent / "dist",
         ],
         "APP_DIRS": True,
         "OPTIONS": {
@@ -88,10 +84,11 @@ TEMPLATES = [
     },
 ]
 
+
 WSGI_APPLICATION = "construction_finance.wsgi.application"
 
 
-# ================= DATABASE (MULTI DB FOR RENDER) ================= #
+# ================= DATABASE ================= #
 
 DATABASES = {
     "default": dj_database_url.config(
@@ -99,16 +96,21 @@ DATABASES = {
     ),
 }
 
+
 # ================= STATIC ================= #
 
 STATIC_URL = "/static/"
 
+# ✅ Only assets folder (NOT entire dist)
 STATICFILES_DIRS = [
-    BASE_DIR.parent/ "dist",
+    BASE_DIR.parent / "dist" / "assets",
 ]
 
 STATIC_ROOT = BASE_DIR / "staticfiles"
-STATICFILES_STORAGE = "whitenoise.storage.CompressedStaticFilesStorage"
+
+# ✅ REQUIRED for production (fixes missing static issues)
+STATICFILES_STORAGE = "whitenoise.storage.CompressedManifestStaticFilesStorage"
+
 
 # ================= MEDIA ================= #
 
@@ -123,6 +125,11 @@ AUTH_USER_MODEL = "accounts.User"
 LOGIN_URL = "/app/"
 LOGIN_REDIRECT_URL = "/"
 LOGOUT_REDIRECT_URL = "/app/"
+
+
+# ================= SESSIONS ================= #
+
+SESSION_ENGINE = "django.contrib.sessions.backends.db"
 
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
