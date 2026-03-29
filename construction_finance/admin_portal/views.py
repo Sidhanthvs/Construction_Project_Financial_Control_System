@@ -10,6 +10,7 @@ from projects.models import Project
 from finance.models import Expense, Payment
 
 from .models import AdminAccount
+from .forms import AdminPortalUserForm   # ✅ IMPORTANT
 
 
 ADMIN_SESSION_KEY = 'admin_portal_account_id'
@@ -105,7 +106,6 @@ def users_view(request):
     query = (request.GET.get('q') or '').strip()
     user_id = request.GET.get('user_id')
 
-    # USERS LIST
     users = _frontend_users().annotate(
         project_count=Count('managed_projects', distinct=True)
     ).order_by('username')
@@ -118,17 +118,17 @@ def users_view(request):
             Q(email__icontains=query)
         )
 
-    # SELECTED USER
     selected_user = None
     selected_user_projects = []
     selected_user_budget_total = 0
     selected_user_spent_total = 0
+    selected_user_form = None
 
     if user_id:
         try:
             selected_user = User.objects.get(id=user_id)
 
-            # ✅ CORRECT RELATION (YOUR PROJECT USES managed_projects)
+            # ✅ Projects (correct relation)
             selected_user_projects = selected_user.managed_projects.all()
 
             # Budget
@@ -141,11 +141,36 @@ def users_view(request):
                 if hasattr(p, 'total_spent'):
                     selected_user_spent_total += p.total_spent or 0
 
+            # ================= FORM =================
+
+            if request.method == 'POST':
+                action = request.POST.get('action')
+
+                # UPDATE USER
+                if action == 'update_user':
+                    selected_user_form = AdminPortalUserForm(
+                        request.POST,
+                        instance=selected_user
+                    )
+                    if selected_user_form.is_valid():
+                        selected_user_form.save()
+                        messages.success(request, "User updated successfully")
+                        return redirect(f'/app/users/?user_id={selected_user.id}')
+
+                # DELETE USER
+                elif action == 'delete_user':
+                    selected_user.delete()
+                    messages.success(request, "User deleted successfully")
+                    return redirect('/app/users/')
+
+            else:
+                # PRE-FILL FORM
+                selected_user_form = AdminPortalUserForm(instance=selected_user)
+
         except Exception:
             selected_user = None
             selected_user_projects = []
 
-    # STATS
     total_users = users.count()
 
     role_counts = {
@@ -159,11 +184,12 @@ def users_view(request):
         'users': users,
         'query': query,
 
-        # 🔥 FIXED RIGHT PANEL
+        # 🔥 FIXED EVERYTHING
         'selected_user': selected_user,
         'selected_user_projects': selected_user_projects,
         'selected_user_budget_total': selected_user_budget_total,
         'selected_user_spent_total': selected_user_spent_total,
+        'selected_user_form': selected_user_form,
 
         'total_users': total_users,
         'role_counts': role_counts,
