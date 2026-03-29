@@ -9,6 +9,7 @@ from projects import views as project_api_views
 
 
 urlpatterns = [
+    # ================= DJANGO ADMIN =================
     path("admin/", admin.site.urls),
 
     # ================= ADMIN PORTAL =================
@@ -21,10 +22,6 @@ urlpatterns = [
     path("accounts/", include("accounts.urls")),
 
     # ================= APIs =================
-
-    # ❌ REMOVED REGISTER (IMPORTANT)
-    # path("api/auth/register/", account_api_views.api_register),
-
     path("api/auth/login/", account_api_views.api_login),
     path("api/auth/logout/", account_api_views.api_logout),
     path("api/auth/session/", account_api_views.api_session),
@@ -35,18 +32,22 @@ urlpatterns = [
     path("api/projects/<int:pk>/", project_api_views.api_project_detail),
     path("api/finance/", include("finance.api_urls")),
     path("api/estimator/", include("estimator.urls")),
+]
 
-    # ================= REACT FRONTEND =================
 
-    # Root
+# ================= REACT FRONTEND =================
+
+# Root React app
+urlpatterns += [
     path("", project_views.spa_index, name="spa_root"),
 
-    # ⚠️ IMPORTANT FIX: SAFE SPA fallback
+    # ✅ FIXED SPA fallback (SAFE)
     re_path(
-        r"^(?!admin|api|app|reports|projects|finance|accounts|static|media).*$",
-        project_views.spa_index
+        r"^(?!admin/|app/|api/|reports/|projects/|finance/|accounts/|static/|media/).*",
+        project_views.spa_index,
     ),
 ]
+
 
 # ================= MEDIA =================
 urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
