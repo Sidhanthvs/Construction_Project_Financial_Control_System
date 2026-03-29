@@ -60,7 +60,6 @@ def admin_portal_required(view_func):
 # ================= LOGIN ================= #
 
 def login_view(request):
-    # Already logged in
     if _is_backend_admin(request.user) or _get_admin_account(request):
         return redirect('admin_portal_users')
 
@@ -68,13 +67,13 @@ def login_view(request):
         username = (request.POST.get('username') or '').strip()
         password = request.POST.get('password') or ''
 
-        # Try Django auth first
+        # Django admin login
         user = authenticate(request, username=username, password=password)
         if user and user.is_active and _is_backend_admin(user):
             login(request, user)
             return redirect('admin_portal_users')
 
-        # Try AdminAccount
+        # Custom AdminAccount login
         try:
             admin_account = AdminAccount.objects.get(username=username, is_active=True)
             if admin_account.check_password(password):
@@ -83,14 +82,9 @@ def login_view(request):
         except AdminAccount.DoesNotExist:
             pass
 
-        # ❗ Always safe error (NO crash)
         messages.error(request, "Invalid username or password")
 
     return render(request, 'admin_portal/login.html')
-
-
-# ❌ REMOVE REGISTER FUNCTIONALITY COMPLETELY
-# (No register_view)
 
 
 # ================= LOGOUT ================= #
@@ -113,7 +107,9 @@ def _frontend_users():
 @admin_portal_required
 def users_view(request):
     query = (request.GET.get('q') or '').strip()
+    user_id = request.GET.get('user_id')
 
+    # ================= USERS LIST =================
     try:
         users = _frontend_users().annotate(
             project_count=Count('managed_projects', distinct=True)
@@ -130,13 +126,61 @@ def users_view(request):
     except Exception:
         users = []
 
+    # ================= SELECTED USER =================
+    selected_user = None
+    selected_user_projects = []
+    selected_user_budget_total = 0
+    selected_user_spent_total = 0
+
+    if user_id:
+        try:
+            selected_user = User.objects.get(id=user_id)
+
+            selected_user_projects = Project.objects.filter(
+                Q(manager=selected_user) | Q(assigned_to=selected_user)
+            ).distinct()
+
+            selected_user_budget_total = sum(
+                p.total_budget or 0 for p in selected_user_projects
+            )
+
+            selected_user_spent_total = sum(
+                getattr(p, 'total_spent', 0) for p in selected_user_projects
+            )
+
+        except User.DoesNotExist:
+            selected_user = None
+
+    # ================= STATS =================
+    total_users = users.count() if hasattr(users, "count") else 0
+
+    role_counts = {
+        'project_manager': users.filter(role='project_manager').count() if hasattr(users, "filter") else 0,
+        'accountant': users.filter(role='accountant').count() if hasattr(users, "filter") else 0,
+    }
+
+    assigned_project_total = sum(
+        user.project_count for user in users
+    ) if users else 0
+
+    # ================= RETURN =================
     return render(request, 'admin_portal/users.html', {
         'users': users,
         'query': query,
+
+        # ✅ THIS FIXES YOUR RIGHT PANEL
+        'selected_user': selected_user,
+        'selected_user_projects': selected_user_projects,
+        'selected_user_budget_total': selected_user_budget_total,
+        'selected_user_spent_total': selected_user_spent_total,
+
+        'total_users': total_users,
+        'role_counts': role_counts,
+        'assigned_project_total': assigned_project_total,
     })
 
 
-# ================= USER DETAIL (IMPORTANT ADD) ================= #
+# ================= USER DETAIL (OPTIONAL PAGE) ================= #
 
 @admin_portal_required
 def user_detail(request, user_id):
