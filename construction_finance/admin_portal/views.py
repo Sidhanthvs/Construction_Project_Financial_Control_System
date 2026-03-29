@@ -1,11 +1,9 @@
 from functools import wraps
-from urllib.parse import urlencode
 
 from django.contrib.auth import authenticate, login, logout as auth_logout
 from django.contrib import messages
 from django.db.models import Count, Q, Sum
 from django.shortcuts import redirect, render, get_object_or_404
-from django.urls import reverse
 
 from accounts.models import User
 from projects.models import Project
@@ -67,13 +65,11 @@ def login_view(request):
         username = (request.POST.get('username') or '').strip()
         password = request.POST.get('password') or ''
 
-        # Django admin login
         user = authenticate(request, username=username, password=password)
         if user and user.is_active and _is_backend_admin(user):
             login(request, user)
             return redirect('admin_portal_users')
 
-        # Custom AdminAccount login
         try:
             admin_account = AdminAccount.objects.get(username=username, is_active=True)
             if admin_account.check_password(password):
@@ -109,7 +105,7 @@ def users_view(request):
     query = (request.GET.get('q') or '').strip()
     user_id = request.GET.get('user_id')
 
-    # ================= USERS LIST =================
+    # USERS LIST
     try:
         users = _frontend_users().annotate(
             project_count=Count('managed_projects', distinct=True)
@@ -122,11 +118,10 @@ def users_view(request):
                 Q(last_name__icontains=query) |
                 Q(email__icontains=query)
             )
-
     except Exception:
         users = []
 
-    # ================= SELECTED USER =================
+    # SELECTED USER
     selected_user = None
     selected_user_projects = []
     selected_user_budget_total = 0
@@ -136,22 +131,30 @@ def users_view(request):
         try:
             selected_user = User.objects.get(id=user_id)
 
-            selected_user_projects = Project.objects.filter(
-                Q(manager=selected_user) | Q(assigned_to=selected_user)
-            ).distinct()
+            # ✅ SAFE PROJECT FETCH (NO CRASH)
+            if hasattr(Project, 'manager'):
+                selected_user_projects = Project.objects.filter(manager=selected_user)
+            elif hasattr(Project, 'user'):
+                selected_user_projects = Project.objects.filter(user=selected_user)
+            elif hasattr(Project, 'owner'):
+                selected_user_projects = Project.objects.filter(owner=selected_user)
+            else:
+                selected_user_projects = Project.objects.none()
 
+            # Budget
             selected_user_budget_total = sum(
                 p.total_budget or 0 for p in selected_user_projects
             )
 
-            selected_user_spent_total = sum(
-                getattr(p, 'total_spent', 0) for p in selected_user_projects
-            )
+            # Spent
+            for p in selected_user_projects:
+                if hasattr(p, 'total_spent'):
+                    selected_user_spent_total += p.total_spent or 0
 
         except User.DoesNotExist:
             selected_user = None
 
-    # ================= STATS =================
+    # STATS
     total_users = users.count() if hasattr(users, "count") else 0
 
     role_counts = {
@@ -163,12 +166,11 @@ def users_view(request):
         user.project_count for user in users
     ) if users else 0
 
-    # ================= RETURN =================
     return render(request, 'admin_portal/users.html', {
         'users': users,
         'query': query,
 
-        # ✅ THIS FIXES YOUR RIGHT PANEL
+        # 🔥 FIXED
         'selected_user': selected_user,
         'selected_user_projects': selected_user_projects,
         'selected_user_budget_total': selected_user_budget_total,
@@ -177,25 +179,6 @@ def users_view(request):
         'total_users': total_users,
         'role_counts': role_counts,
         'assigned_project_total': assigned_project_total,
-    })
-
-
-# ================= USER DETAIL (OPTIONAL PAGE) ================= #
-
-@admin_portal_required
-def user_detail(request, user_id):
-    user = get_object_or_404(User, id=user_id)
-
-    try:
-        projects = Project.objects.filter(
-            Q(manager=user) | Q(assigned_to=user)
-        ).distinct()
-    except Exception:
-        projects = []
-
-    return render(request, 'admin_portal/user_detail.html', {
-        'selected_user': user,
-        'projects': projects,
     })
 
 
