@@ -3,7 +3,7 @@ from functools import wraps
 from django.contrib.auth import authenticate, login, logout as auth_logout
 from django.contrib import messages
 from django.db.models import Count, Q, Sum
-from django.shortcuts import redirect, render, get_object_or_404
+from django.shortcuts import redirect, render
 
 from accounts.models import User
 from projects.models import Project
@@ -106,20 +106,17 @@ def users_view(request):
     user_id = request.GET.get('user_id')
 
     # USERS LIST
-    try:
-        users = _frontend_users().annotate(
-            project_count=Count('managed_projects', distinct=True)
-        ).order_by('username')
+    users = _frontend_users().annotate(
+        project_count=Count('managed_projects', distinct=True)
+    ).order_by('username')
 
-        if query:
-            users = users.filter(
-                Q(username__icontains=query) |
-                Q(first_name__icontains=query) |
-                Q(last_name__icontains=query) |
-                Q(email__icontains=query)
-            )
-    except Exception:
-        users = []
+    if query:
+        users = users.filter(
+            Q(username__icontains=query) |
+            Q(first_name__icontains=query) |
+            Q(last_name__icontains=query) |
+            Q(email__icontains=query)
+        )
 
     # SELECTED USER
     selected_user = None
@@ -131,15 +128,8 @@ def users_view(request):
         try:
             selected_user = User.objects.get(id=user_id)
 
-            # ✅ SAFE PROJECT FETCH (NO CRASH)
-            if hasattr(Project, 'manager'):
-                selected_user_projects = Project.objects.filter(manager=selected_user)
-            elif hasattr(Project, 'user'):
-                selected_user_projects = Project.objects.filter(user=selected_user)
-            elif hasattr(Project, 'owner'):
-                selected_user_projects = Project.objects.filter(owner=selected_user)
-            else:
-                selected_user_projects = Project.objects.none()
+            # ✅ CORRECT RELATION (YOUR PROJECT USES managed_projects)
+            selected_user_projects = selected_user.managed_projects.all()
 
             # Budget
             selected_user_budget_total = sum(
@@ -151,26 +141,25 @@ def users_view(request):
                 if hasattr(p, 'total_spent'):
                     selected_user_spent_total += p.total_spent or 0
 
-        except User.DoesNotExist:
+        except Exception:
             selected_user = None
+            selected_user_projects = []
 
     # STATS
-    total_users = users.count() if hasattr(users, "count") else 0
+    total_users = users.count()
 
     role_counts = {
-        'project_manager': users.filter(role='project_manager').count() if hasattr(users, "filter") else 0,
-        'accountant': users.filter(role='accountant').count() if hasattr(users, "filter") else 0,
+        'project_manager': users.filter(role='project_manager').count(),
+        'accountant': users.filter(role='accountant').count(),
     }
 
-    assigned_project_total = sum(
-        user.project_count for user in users
-    ) if users else 0
+    assigned_project_total = sum(user.project_count for user in users)
 
     return render(request, 'admin_portal/users.html', {
         'users': users,
         'query': query,
 
-        # 🔥 FIXED
+        # 🔥 FIXED RIGHT PANEL
         'selected_user': selected_user,
         'selected_user_projects': selected_user_projects,
         'selected_user_budget_total': selected_user_budget_total,
