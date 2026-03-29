@@ -70,7 +70,7 @@ TEMPLATES = [
         "DIRS": [
             BASE_DIR / "templates",
 
-            # ✅ IMPORTANT: React build folder
+            # ✅ React build folder
             BASE_DIR.parent / "dist",
         ],
         "APP_DIRS": True,
@@ -101,14 +101,14 @@ DATABASES = {
 
 STATIC_URL = "/static/"
 
-# ✅ Only assets folder (NOT entire dist)
+# ✅ FIX: include FULL dist folder (NOT just assets)
 STATICFILES_DIRS = [
-    BASE_DIR.parent / "dist" / "assets",
+    BASE_DIR.parent / "dist",
 ]
 
 STATIC_ROOT = BASE_DIR / "staticfiles"
 
-# ✅ REQUIRED for production (fixes missing static issues)
+# ✅ REQUIRED for production
 STATICFILES_STORAGE = "whitenoise.storage.CompressedManifestStaticFilesStorage"
 
 
